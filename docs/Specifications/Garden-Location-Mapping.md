@@ -19,7 +19,7 @@ The saved mapping is linked to the grower's enrollment.
 
 ### Capturing the GPS location
 
-On a saved grower record, a mentor at the garden taps **Capture location**. The device asks for location permission and, when permission is granted, saves the latitude, longitude, reported accuracy, capture date and time, and the signed-in person who captured it. The location and capture details are shown on the grower record.
+On a saved grower record, a mentor at the garden taps **Capture location**. The device asks for location permission and then reads the latitude, longitude, and reported accuracy. When the grower form has no unsaved edits, the new location is saved immediately. The grower record shows the saved location, the date and time it was saved, and who saved it. If the grower form has unsaved edits, the new location is shown as pending until the mentor selects **Save**, which saves the location and the other edits together. Selecting **Cancel** discards the pending location.
 
 Capturing the location again replaces the current pin when the first reading was wrong or needs updating. If permission is denied, the device cannot provide a location, or the request times out, the page explains what happened and leaves the existing location unchanged.
 

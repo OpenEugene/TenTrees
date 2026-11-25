@@ -282,6 +282,9 @@
   <data name="Action.CapturingLocation" xml:space="preserve">
     <value>Ndhawu yi karhi yi kumiwa...</value>
   </data>
+  <data name="Message.LocationPending" xml:space="preserve">
+    <value>Ndhawu yi khomiwile. Hlawula Hlayisa ku yi hlayisa swin’we ni ku cinca ka wena.</value>
+  </data>
   <data name="Message.LocationCaptured" xml:space="preserve">
     <value>Ndhawu ya ntanga yi tsariwile.</value>
   </data>

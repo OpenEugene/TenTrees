@@ -83,8 +83,15 @@ namespace OpenEug.TenTrees.Module.Grower.Services
             return await GetJsonAsync<GrowerStatusSummary>(url);
         }
 
-        public async Task<Models.Grower> UpdateGrowerAsync(Models.Grower grower, int moduleId)
+        public async Task<Models.Grower> UpdateGrowerAsync(Models.Grower grower, int moduleId, GardenLocationCaptureRequest? location = null)
         {
+            if (location != null)
+            {
+                var url = CreateAuthorizationPolicyUrl($"{ApiUrl}/{grower.GrowerId}/edit-with-location?moduleId={moduleId}", EntityNames.Module, moduleId);
+                return await PutJsonAsync<GrowerEditWithLocationRequest, Models.Grower>(url,
+                    new GrowerEditWithLocationRequest { Grower = grower, Location = location });
+            }
+
             return await PutJsonAsync<Models.Grower>(CreateAuthorizationPolicyUrl($"{ApiUrl}/{grower.GrowerId}?moduleId={moduleId}", EntityNames.Module, moduleId), grower);
         }
 

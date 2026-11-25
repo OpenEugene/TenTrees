@@ -282,6 +282,9 @@
   <data name="Action.CapturingLocation" xml:space="preserve">
     <value>Getting location...</value>
   </data>
+  <data name="Message.LocationPending" xml:space="preserve">
+    <value>Location captured. Select Save to save it with your changes.</value>
+  </data>
   <data name="Message.LocationCaptured" xml:space="preserve">
     <value>Garden location captured.</value>
   </data>

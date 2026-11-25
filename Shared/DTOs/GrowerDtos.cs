@@ -30,6 +30,15 @@ namespace OpenEug.TenTrees.Models
         public decimal? AccuracyMeters { get; set; }
     }
 
+    public class GrowerEditWithLocationRequest
+    {
+        [Required]
+        public Grower Grower { get; set; }
+
+        [Required]
+        public GardenLocationCaptureRequest Location { get; set; }
+    }
+
     public class GrowerStatusSummary
     {
         public int Active { get; set; }

@@ -240,6 +240,28 @@ namespace OpenEug.TenTrees.Module.Grower.Controllers
             }
         }
 
+        [HttpPut("{id}/edit-with-location")]
+        [Authorize(Policy = PolicyNames.EditModule)]
+        public async Task<ActionResult<Models.Grower>> PutWithLocation(int id, [FromBody] GrowerEditWithLocationRequest request, int moduleId)
+        {
+            if (!ModelState.IsValid)
+                return BadRequest(ModelState);
+
+            if (request?.Grower?.GrowerId != id || request?.Location?.GrowerId != id)
+                return BadRequest();
+
+            try
+            {
+                var updated = await _growerService.UpdateGrowerAsync(request.Grower, moduleId, request.Location);
+                return updated == null ? StatusCode(StatusCodes.Status403Forbidden) : Ok(updated);
+            }
+            catch (Exception ex)
+            {
+                _logger.Log(LogLevel.Error, this, LogFunction.Update, "Grower Update With Location Failed {GrowerId} {ModuleId} {Error}", id, moduleId, ex.ToString());
+                return StatusCode(StatusCodes.Status500InternalServerError);
+            }
+        }
+
         [HttpDelete("{id}")]
         [Authorize]
         public async Task<ActionResult> Delete(int id, int moduleId)
