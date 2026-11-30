@@ -146,6 +146,42 @@ namespace OpenEug.TenTrees.Module.Grower.Controllers
             }
         }
 
+        [HttpPost("{id}/garden-location")]
+        [Authorize(Policy = PolicyNames.EditModule)]
+        public async Task<ActionResult<Models.Grower>> CaptureGardenLocation(int id, [FromBody] GardenLocationCaptureRequest request, int moduleId)
+        {
+            try
+            {
+                if (!ModelState.IsValid)
+                {
+                    return BadRequest(ModelState);
+                }
+
+                if (request == null || request.GrowerId != id)
+                {
+                    return BadRequest();
+                }
+
+                var updated = await _growerService.CaptureGardenLocationAsync(id, request, moduleId);
+                if (updated == null)
+                {
+                    return NotFound();
+                }
+
+                return Ok(updated);
+            }
+            catch (UnauthorizedAccessException ex)
+            {
+                _logger.Log(LogLevel.Warning, this, LogFunction.Security, "Garden Location Capture Forbidden {GrowerId} {ModuleId} {Error}", id, moduleId, ex.Message);
+                return StatusCode(StatusCodes.Status403Forbidden);
+            }
+            catch (Exception ex)
+            {
+                _logger.Log(LogLevel.Error, this, LogFunction.Update, "Garden Location Capture Failed {GrowerId} {ModuleId} {Error}", id, moduleId, ex.ToString());
+                return StatusCode(StatusCodes.Status500InternalServerError);
+            }
+        }
+
         [HttpGet("by-status")]
         [Authorize]
         public async Task<ActionResult<List<Models.Grower>>> GetByStatus(GrowerStatus status, int? villageId = null)
@@ -205,6 +241,33 @@ namespace OpenEug.TenTrees.Module.Grower.Controllers
             catch (Exception ex)
             {
                 _logger.Log(LogLevel.Error, this, LogFunction.Update, "Grower Update Failed {GrowerId} {ModuleId} {Error}", id, moduleId, ex.ToString());
+                return StatusCode(StatusCodes.Status500InternalServerError);
+            }
+        }
+
+        [HttpPut("{id}/edit-with-location")]
+        [Authorize(Policy = PolicyNames.EditModule)]
+        public async Task<ActionResult<Models.Grower>> PutWithLocation(int id, [FromBody] GrowerEditWithLocationRequest request, int moduleId)
+        {
+            if (!ModelState.IsValid)
+                return BadRequest(ModelState);
+
+            if (request?.Grower?.GrowerId != id || request?.Location?.GrowerId != id)
+                return BadRequest();
+
+            try
+            {
+                var updated = await _growerService.UpdateGrowerAsync(request.Grower, moduleId, request.Location);
+                return updated == null ? NotFound() : Ok(updated);
+            }
+            catch (UnauthorizedAccessException ex)
+            {
+                _logger.Log(LogLevel.Warning, this, LogFunction.Security, "Grower Update With Location Forbidden {GrowerId} {ModuleId} {Error}", id, moduleId, ex.Message);
+                return StatusCode(StatusCodes.Status403Forbidden);
+            }
+            catch (Exception ex)
+            {
+                _logger.Log(LogLevel.Error, this, LogFunction.Update, "Grower Update With Location Failed {GrowerId} {ModuleId} {Error}", id, moduleId, ex.ToString());
                 return StatusCode(StatusCodes.Status500InternalServerError);
             }
         }

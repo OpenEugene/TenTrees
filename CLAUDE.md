@@ -16,7 +16,7 @@ See #Claude Instructions for project context, coding conventions, and workflow g
 - In Training Edit screens, populate the village dropdown regardless of action (no action-based filtering).
 
 ## Claude Code Behaviour
-- Never run tools or agents in parallel. Always run one tool or agent at a time, sequentially. Prefer fewer tokens over faster execution.
+- Prefer fewer tokens over faster execution.
 
 ## Project Skills
 @.github/skills/oqtane-module-development/SKILL.md
