@@ -432,7 +432,7 @@ else
                                         {
                                             <span class="badge bg-secondary me-1">@Localizer["Note.TypeGeneral"]</span>
                                         }
-                                        <small class="text-muted">@note.CreatedOn.ToLocalTime().ToString("yyyy-MM-dd HH:mm") &mdash; @note.CreatedBy</small>
+                                        <small class="text-muted">@UtcToLocal(note.CreatedOn)?.ToString("yyyy-MM-dd HH:mm") &mdash; @note.CreatedBy</small>
                                     </div>
                                     <div class="text-body" style="white-space: pre-wrap;">@note.Text</div>
                                 </li>
