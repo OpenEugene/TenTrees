@@ -165,10 +165,15 @@ namespace OpenEug.TenTrees.Module.Grower.Controllers
                 var updated = await _growerService.CaptureGardenLocationAsync(id, request, moduleId);
                 if (updated == null)
                 {
-                    return StatusCode(StatusCodes.Status403Forbidden);
+                    return NotFound();
                 }
 
                 return Ok(updated);
+            }
+            catch (UnauthorizedAccessException ex)
+            {
+                _logger.Log(LogLevel.Warning, this, LogFunction.Security, "Garden Location Capture Forbidden {GrowerId} {ModuleId} {Error}", id, moduleId, ex.Message);
+                return StatusCode(StatusCodes.Status403Forbidden);
             }
             catch (Exception ex)
             {
@@ -253,7 +258,12 @@ namespace OpenEug.TenTrees.Module.Grower.Controllers
             try
             {
                 var updated = await _growerService.UpdateGrowerAsync(request.Grower, moduleId, request.Location);
-                return updated == null ? StatusCode(StatusCodes.Status403Forbidden) : Ok(updated);
+                return updated == null ? NotFound() : Ok(updated);
+            }
+            catch (UnauthorizedAccessException ex)
+            {
+                _logger.Log(LogLevel.Warning, this, LogFunction.Security, "Grower Update With Location Forbidden {GrowerId} {ModuleId} {Error}", id, moduleId, ex.Message);
+                return StatusCode(StatusCodes.Status403Forbidden);
             }
             catch (Exception ex)
             {

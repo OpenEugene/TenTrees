@@ -140,15 +140,16 @@ namespace OpenEug.TenTrees.Module.Grower.Services
             if (!_userPermissions.IsAuthorized(_accessor.HttpContext.User, _alias.SiteId, EntityNames.Module, moduleId, PermissionNames.Edit))
             {
                 _logger.Log(LogLevel.Error, this, LogFunction.Security, "Unauthorized Garden Location Capture Attempt {GrowerId} {ModuleId}", growerId, moduleId);
-                return Task.FromResult<Models.Grower>(null);
+                throw new UnauthorizedAccessException($"Unauthorized garden location capture for grower {growerId} in module {moduleId}.");
             }
 
             var grower = _growerRepository.GetGrower(growerId, false);
-            var capturedBy = GetGardenLocationCapturingUser(grower);
-            if (capturedBy == null)
+            if (grower == null)
             {
                 return Task.FromResult<Models.Grower>(null);
             }
+
+            var capturedBy = GetGardenLocationCapturingUser(grower);
 
             ApplyGardenLocation(grower, request, capturedBy);
 
@@ -227,9 +228,6 @@ namespace OpenEug.TenTrees.Module.Grower.Services
                 if (location != null)
                 {
                     var capturedBy = GetGardenLocationCapturingUser(existing);
-                    if (capturedBy == null)
-                        return Task.FromResult<Models.Grower>(null);
-
                     ApplyGardenLocation(grower, location, capturedBy);
                 }
 
@@ -261,16 +259,21 @@ namespace OpenEug.TenTrees.Module.Grower.Services
             return Task.CompletedTask;
         }
 
-        private string? GetGardenLocationCapturingUser(Models.Grower? grower)
+        // Throws UnauthorizedAccessException when the current user may not capture this grower's
+        // location, so callers can tell "not allowed" (403) apart from "not found" (null / 404).
+        private string GetGardenLocationCapturingUser(Models.Grower grower)
         {
             var username = _accessor.HttpContext?.User?.Identity?.Name;
-            if (grower == null || string.IsNullOrWhiteSpace(username))
-                return null;
+            if (string.IsNullOrWhiteSpace(username))
+            {
+                _logger.Log(LogLevel.Error, this, LogFunction.Security, "Garden Location Capture Missing User {GrowerId}", grower.GrowerId);
+                throw new UnauthorizedAccessException($"No signed-in user to capture garden location for grower {grower.GrowerId}.");
+            }
 
             if (IsMentor() && !string.Equals(grower.MentorUsername, CurrentUsername(), StringComparison.OrdinalIgnoreCase))
             {
                 _logger.Log(LogLevel.Error, this, LogFunction.Security, "Mentor Garden Location Capture Denied {GrowerId} {Username}", grower.GrowerId, username);
-                return null;
+                throw new UnauthorizedAccessException($"Mentor {username} may not capture garden location for grower {grower.GrowerId}.");
             }
 
             return username;
