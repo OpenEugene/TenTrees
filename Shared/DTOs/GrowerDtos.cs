@@ -18,6 +18,10 @@ namespace OpenEug.TenTrees.Models
 
     public class GardenLocationCaptureRequest
     {
+        // Largest reported GPS accuracy (in meters) accepted for a garden pin.
+        // The edit page checks this before sending so it can show a specific message.
+        public const double MaxAccuracyMeters = 100000;
+
         public int GrowerId { get; set; }
 
         [Range(typeof(decimal), "-90", "90")]
@@ -26,7 +30,7 @@ namespace OpenEug.TenTrees.Models
         [Range(typeof(decimal), "-180", "180")]
         public decimal Longitude { get; set; }
 
-        [Range(typeof(decimal), "0", "100000")]
+        [Range(0d, MaxAccuracyMeters)]
         public decimal? AccuracyMeters { get; set; }
     }
 

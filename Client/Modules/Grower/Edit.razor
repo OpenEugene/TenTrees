@@ -585,6 +585,12 @@ else
                 return;
             }
 
+            if (location.Accuracy > GardenLocationCaptureRequest.MaxAccuracyMeters)
+            {
+                _locationError = string.Format(Localizer["Message.LocationTooImprecise"], location.Accuracy.Value.ToString("F0"));
+                return;
+            }
+
             var request = new GardenLocationCaptureRequest
             {
                 GrowerId = _grower.GrowerId,

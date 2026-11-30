@@ -300,6 +300,9 @@
   <data name="Message.LocationUnavailable" xml:space="preserve">
     <value>The location is unavailable. Check that location services are on and try again.</value>
   </data>
+  <data name="Message.LocationTooImprecise" xml:space="preserve">
+    <value>The location reading was not accurate enough (about {0} m). Move to an open area at the garden, wait a moment for GPS, and try again.</value>
+  </data>
   <data name="Message.LocationSaveError" xml:space="preserve">
     <value>The garden location could not be saved. Please try again.</value>
   </data>

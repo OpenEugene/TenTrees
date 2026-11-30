@@ -300,6 +300,9 @@
   <data name="Message.LocationUnavailable" xml:space="preserve">
     <value>Ndhawu a yi kumeki. Languta leswaku vukorhokeri bya ndhawu byi pfuriwile kutani u ringeta nakambe.</value>
   </data>
+  <data name="Message.LocationTooImprecise" xml:space="preserve">
+    <value>Ndhawu leyi kumiweke a yi kongomanga ku ringanela (kwalomu ka {0} m). Yana endhawini leyi pfulekeke entangeni, yima nkarhinyana, kutani u ringeta nakambe.</value>
+  </data>
   <data name="Message.LocationSaveError" xml:space="preserve">
     <value>Ndhawu ya ntanga a yi hlayisekanga. Kombela u ringeta nakambe.</value>
   </data>
