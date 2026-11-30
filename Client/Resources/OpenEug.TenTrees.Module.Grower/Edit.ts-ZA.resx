@@ -219,6 +219,9 @@
   <data name="Message.SaveError" xml:space="preserve">
     <value>A ndzi swi koti ku hlayisa mulimi. Kombela u ringeta nakambe.</value>
   </data>
+  <data name="Message.UpdateSuccess" xml:space="preserve">
+    <value>Vuxokoxoko bya murimi byi hlayisiwile.</value>
+  </data>
   <data name="Message.LoadError" xml:space="preserve">
     <value>A ndzi swi koti ku layisa mulimi.</value>
   </data>
