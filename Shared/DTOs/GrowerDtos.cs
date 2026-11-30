@@ -43,6 +43,18 @@ namespace OpenEug.TenTrees.Models
         public GardenLocationCaptureRequest Location { get; set; }
     }
 
+    public record GardenMapPin(int GrowerId, string GrowerName, decimal Latitude, decimal Longitude,
+        decimal? AccuracyMeters, DateTimeOffset? CapturedOn, string? CapturedBy);
+
+    public record GardenMapData(System.Collections.Generic.List<GardenMapPin> Pins, string TileUrl, string TileAttribution,
+        int Page, int PageCount, int TotalCount)
+    {
+        public const int DefaultPageSize = 25;
+        public const int AllRecords = 0;
+        public static System.Collections.Generic.IReadOnlyList<int> PageSizes { get; } =
+            System.Array.AsReadOnly(new[] { DefaultPageSize, 50, 100, 500, 1000, AllRecords });
+    }
+
     public class GrowerStatusSummary
     {
         public int Active { get; set; }

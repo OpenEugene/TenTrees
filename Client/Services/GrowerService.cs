@@ -33,6 +33,18 @@ namespace OpenEug.TenTrees.Module.Grower.Services
             return await GetJsonAsync<List<Models.Grower>>(url, new List<Models.Grower>());
         }
 
+        public Task<GardenMapData> GetGardenMapAsync(int moduleId, int? villageId = null, int? cohortId = null,
+            int page = 1, int pageSize = GardenMapData.DefaultPageSize)
+        {
+            var url = $"{ApiUrl}/garden-map?moduleId={moduleId}&page={page}&pageSize={pageSize}";
+            if (villageId.HasValue)
+                url += $"&villageId={villageId.Value}";
+            if (cohortId.HasValue)
+                url += $"&cohortId={cohortId.Value}";
+
+            return GetJsonAsync<GardenMapData>(CreateAuthorizationPolicyUrl(url, EntityNames.Module, moduleId));
+        }
+
         public async Task<Models.Grower> ToggleActiveStatusAsync(int growerId, int moduleId)
         {
             var request = new StatusToggleRequest { GrowerId = growerId };

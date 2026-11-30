@@ -2,6 +2,7 @@
 @using OpenEug.TenTrees.Module.Village.Services
 @using OpenEug.TenTrees.Module.Cohort.Services
 @using OpenEug.TenTrees.Models
+@using OpenEug.TenTrees.Shared
 
 @namespace OpenEug.TenTrees.Module.Grower
 @inherits ModuleBase
@@ -12,6 +13,11 @@
 @inject IStringLocalizer<Index> Localizer
 
 <div class="container">
+    @if (PageState.User != null && UserSecurity.IsAuthorized(PageState.User, AppRoleNames.GardenMapViewers.Replace(',', ';')))
+    {
+        <a class="btn btn-outline-primary d-inline-flex align-items-center mb-3" style="min-height: 44px"
+           href="@EditUrl("GardenMap")">@Localizer["Action.GardenMap"]</a>
+    }
     <!-- Filter Section -->
     <div class="row mb-3">
         <div class="col-md-3 col-xl-2">

@@ -1,0 +1,330 @@
+@using OpenEug.TenTrees.Models
+@using OpenEug.TenTrees.Module.Grower.Services
+@using OpenEug.TenTrees.Module.Cohort.Services
+@using OpenEug.TenTrees.Module.Village.Services
+@using OpenEug.TenTrees.Shared
+@using System.Globalization
+
+@namespace OpenEug.TenTrees.Module.Grower
+@inherits ModuleBase
+@implements IAsyncDisposable
+@inject IGrowerService GrowerService
+@inject ICohortService CohortService
+@inject IVillageService VillageService
+@inject IStringLocalizer<GardenMap> Localizer
+
+<h1 class="h3">@Localizer["Title"]</h1>
+<a class="btn btn-outline-secondary d-inline-flex align-items-center mb-3" style="min-height: 44px"
+   href="@NavigateUrl()">@Localizer["Back"]</a>
+
+@if (PageState.User == null || !UserSecurity.IsAuthorized(PageState.User, AppRoleNames.GardenMapViewers.Replace(',', ';')))
+{
+    <p role="alert">@Localizer["Unavailable"]</p>
+}
+else
+{
+    <div class="row g-3 mb-3">
+        <div class="col-sm-6">
+            <label class="form-label" for="@($"gardenMapVillage-{ModuleState.ModuleId}")">@Localizer["Village"]</label>
+            <select class="form-select" style="min-height: 44px" id="@($"gardenMapVillage-{ModuleState.ModuleId}")"
+                    @bind="_villageId" @bind:after="ChangeVillageAsync" disabled="@_loading">
+                <option value="">@Localizer["AllVillages"]</option>
+                @foreach (var village in _villages)
+                {
+                    <option value="@village.VillageId">@village.VillageName</option>
+                }
+            </select>
+        </div>
+        <div class="col-sm-6">
+            <label class="form-label" for="@($"gardenMapCohort-{ModuleState.ModuleId}")">@Localizer["Cohort"]</label>
+            <select class="form-select" style="min-height: 44px" id="@($"gardenMapCohort-{ModuleState.ModuleId}")"
+                    @bind="_cohortId" @bind:after="ApplyFiltersAsync" disabled="@_loading">
+                <option value="">@Localizer["AllCohorts"]</option>
+                @foreach (var cohort in _cohorts.Where(c => !_villageId.HasValue || c.VillageId == _villageId))
+                {
+                    <option value="@cohort.CohortId">@cohort.Name</option>
+                }
+            </select>
+        </div>
+    </div>
+
+    <div role="status">
+        @if (_loading)
+        {
+            <p>@Localizer["Loading"]</p>
+        }
+        else if (_data?.Pins.Count == 0)
+        {
+            <p>@Localizer["Empty"]</p>
+        }
+        else if (_data != null)
+        {
+            <p>@string.Format(Localizer["PageSummary"], _data.Page, _data.PageCount, _data.TotalCount)</p>
+        }
+    </div>
+    @if (_loadError)
+    {
+        <p role="alert">@Localizer["Unavailable"]</p>
+        <button type="button" class="btn btn-outline-primary" style="min-height: 44px"
+                @onclick="InitializeAsync">@Localizer["Retry"]</button>
+    }
+
+    <div class="d-flex flex-wrap align-items-center gap-3 mb-3">
+        @if (_data?.PageCount > 1)
+        {
+            <nav class="d-flex flex-wrap gap-2" aria-label="@Localizer["Pagination"]">
+                <button type="button" class="btn btn-outline-primary garden-map-row-button"
+                        disabled="@(_loading || _data.Page <= 1)"
+                        @onclick="() => ChangePageAsync(-1)">@Localizer["PreviousPage"]</button>
+                <button type="button" class="btn btn-outline-primary garden-map-row-button"
+                        disabled="@(_loading || _data.Page >= _data.PageCount)"
+                        @onclick="() => ChangePageAsync(1)">@Localizer["NextPage"]</button>
+            </nav>
+        }
+        <div class="d-flex align-items-center gap-2">
+            <label class="form-label mb-0" for="@($"gardenMapPageSize-{ModuleState.ModuleId}")">@Localizer["RecordsPerPage"]</label>
+            <select class="form-select w-auto garden-map-row-button" id="@($"gardenMapPageSize-{ModuleState.ModuleId}")"
+                    @bind="_pageSize" @bind:after="ApplyFiltersAsync" disabled="@_loading">
+                @foreach (var size in GardenMapData.PageSizes)
+                {
+                    <option value="@size">@(size == GardenMapData.AllRecords ? Localizer["AllRecords"].Value : size.ToString())</option>
+                }
+            </select>
+        </div>
+    </div>
+
+    <div hidden="@(_loading || _mapError || _data?.Pins.Count is not > 0)">
+        <p role="status" @ref="_tileStatus"></p>
+        <div @ref="_mapElement" role="region" aria-label="@Localizer["Title"]"
+             class="garden-map border rounded"></div>
+    </div>
+    @if (_mapError)
+    {
+        <p role="status">@Localizer["MapUnavailable"]</p>
+    }
+
+    @if (!_loading && _data?.Pins.Count > 0)
+    {
+        <h2 class="h5 mt-4">@Localizer["Gardens"]</h2>
+        <div class="table-responsive" role="region" aria-label="@Localizer["Gardens"]" tabindex="0">
+            <table class="table table-striped align-middle garden-map-results">
+                <thead>
+                    <tr>
+                        <th scope="col">@Localizer["Grower"]</th>
+                        <th scope="col">@Localizer["CapturedOn"]</th>
+                        <th scope="col">@Localizer["CapturedBy"]</th>
+                        <th scope="col">@Localizer["AccuracyHeading"]</th>
+                        @if (!_mapError)
+                        {
+                            <th scope="col"><span class="visually-hidden">@Localizer["ShowOnMap"]</span></th>
+                        }
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var pin in _data.Pins)
+                    {
+                        <tr @key="pin.GrowerId">
+                            <th scope="row"><a class="garden-map-record-link" href="@GrowerUrl(pin.GrowerId)">@pin.GrowerName</a></th>
+                            <td class="text-nowrap">
+                                @if (pin.CapturedOn is DateTimeOffset captured)
+                                {
+                                    <time datetime="@captured.ToString("O", CultureInfo.InvariantCulture)">@UtcToLocal(captured.UtcDateTime)?.ToString("g", CultureInfo.CurrentCulture)</time>
+                                }
+                                else
+                                {
+                                    @Localizer["NotRecorded"]
+                                }
+                            </td>
+                            <td>@(string.IsNullOrWhiteSpace(pin.CapturedBy) ? Localizer["NotRecorded"].Value : pin.CapturedBy)</td>
+                            <td class="text-nowrap">@(pin.AccuracyMeters is decimal metres
+                                ? string.Format(Localizer["AccuracyValue"], metres.ToString("0.#", CultureInfo.CurrentCulture))
+                                : Localizer["NotRecorded"].Value)</td>
+                            @if (!_mapError)
+                            {
+                                <td>
+                                    <button type="button" class="btn btn-sm btn-outline-primary garden-map-row-button"
+                                            aria-label="@string.Format(Localizer["ShowGrowerOnMap"], pin.GrowerName)"
+                                            @onclick="() => ShowPinAsync(pin.GrowerId)">@Localizer["ShowOnMap"]</button>
+                                </td>
+                            }
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+}
+
+@code {
+    public override bool UseAdminContainer => false;
+
+    private List<Models.Village> _villages = new();
+    private List<Models.Cohort> _cohorts = new();
+    private GardenMapData? _data;
+    private int? _villageId;
+    private int? _cohortId;
+    private int _page = 1;
+    private int _pageSize = GardenMapData.DefaultPageSize;
+    private bool _loading = true;
+    private bool _loadError;
+    private bool _mapError;
+    private bool _renderMap;
+    private bool _initialized;
+    private Task _loadScripts = Task.CompletedTask;
+    private ElementReference _mapElement;
+    private ElementReference _tileStatus;
+
+    protected override async Task OnParametersSetAsync()
+    {
+        if (_initialized || PageState.User == null ||
+            !UserSecurity.IsAuthorized(PageState.User, AppRoleNames.GardenMapViewers.Replace(',', ';')))
+            return;
+
+        _initialized = true;
+        await InitializeAsync();
+    }
+
+    private async Task InitializeAsync()
+    {
+        _loading = true;
+        _loadError = false;
+        try
+        {
+            var villages = VillageService.GetVillagesAsync();
+            var cohorts = UserSecurity.IsAuthorized(PageState.User, AppRoleNames.Mentor)
+                ? CohortService.GetCohortsByMentorAsync(PageState.User.Username)
+                : CohortService.GetCohortsAsync();
+            await Task.WhenAll(villages, cohorts);
+            _villages = (await villages ?? new()).OrderBy(v => v.VillageName).ToList();
+            _cohorts = (await cohorts ?? new()).OrderBy(c => c.Name).ToList();
+            await LoadPinsAsync();
+        }
+        catch (Exception ex)
+        {
+            _loadError = true;
+            await logger.LogError(ex, "Could not load garden map filters");
+        }
+        finally
+        {
+            _loading = false;
+        }
+    }
+
+    private Task ChangeVillageAsync()
+    {
+        if (_villageId.HasValue && !_cohorts.Any(c => c.CohortId == _cohortId && c.VillageId == _villageId))
+            _cohortId = null;
+        return ApplyFiltersAsync();
+    }
+
+    private Task ApplyFiltersAsync()
+    {
+        _page = 1;
+        return LoadPinsAsync();
+    }
+
+    private Task ChangePageAsync(int offset)
+    {
+        if (_loading || _data == null)
+            return Task.CompletedTask;
+
+        var nextPage = _data.Page + offset;
+        if (nextPage < 1 || nextPage > _data.PageCount)
+            return Task.CompletedTask;
+
+        _page = nextPage;
+        return LoadPinsAsync();
+    }
+
+    private async Task LoadPinsAsync()
+    {
+        _loading = true;
+        _loadError = false;
+        _mapError = false;
+        try
+        {
+            _data = await GrowerService.GetGardenMapAsync(ModuleState.ModuleId, _villageId, _cohortId, _page, _pageSize);
+            _loadError = _data == null;
+            if (_data != null)
+                _page = _data.Page;
+        }
+        catch (Exception ex)
+        {
+            _data = null;
+            _loadError = true;
+            await logger.LogError(ex, "Could not load grower garden pins");
+        }
+        finally
+        {
+            _loading = false;
+            _renderMap = true;
+        }
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+            _loadScripts = base.OnAfterRenderAsync(firstRender);
+
+        if (!_renderMap)
+            return;
+
+        _renderMap = false;
+        try
+        {
+            await _loadScripts;
+
+            if (_data?.Pins.Count is not > 0)
+            {
+                await JSRuntime.InvokeVoidAsync("OpenEug.TenTrees.Grower.removeGardenMap", _mapElement);
+                return;
+            }
+
+            var pins = _data.Pins.Select(pin => new
+            {
+                pin.GrowerId, pin.GrowerName, pin.Latitude, pin.Longitude, pin.AccuracyMeters,
+                Url = GrowerUrl(pin.GrowerId)
+            }).ToArray();
+            await JSRuntime.InvokeVoidAsync("OpenEug.TenTrees.Grower.showGardenMap", _mapElement, _tileStatus, pins,
+                _data.TileUrl, _data.TileAttribution, Localizer["OpenRecord"].Value,
+                Localizer["TilesUnavailable"].Value, Localizer["Accuracy"].Value,
+                Localizer["ZoomIn"].Value, Localizer["ZoomOut"].Value,
+                new { FullScreen = Localizer["FullScreen"].Value, ExitFullScreen = Localizer["ExitFullScreen"].Value });
+        }
+        catch (JSException)
+        {
+            if (_data?.Pins.Count > 0)
+            {
+                _mapError = true;
+                StateHasChanged();
+            }
+        }
+    }
+
+    private string GrowerUrl(int growerId) =>
+        EditUrl("Edit", $"id={growerId}&returnurl={Uri.EscapeDataString(EditUrl("GardenMap"))}");
+
+    private async Task ShowPinAsync(int growerId)
+    {
+        try
+        {
+            await JSRuntime.InvokeVoidAsync("OpenEug.TenTrees.Grower.focusGardenPin", _mapElement, growerId);
+        }
+        catch (JSException ex)
+        {
+            await logger.LogError(ex, "Could not show garden pin for grower {GrowerId}", growerId);
+        }
+    }
+
+    public async ValueTask DisposeAsync()
+    {
+        try
+        {
+            await JSRuntime.InvokeVoidAsync("OpenEug.TenTrees.Grower.removeGardenMap", _mapElement);
+        }
+        catch (JSException)
+        {
+            // The map may already be gone during navigation.
+        }
+    }
+}

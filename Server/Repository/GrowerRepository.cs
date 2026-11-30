@@ -12,6 +12,8 @@ namespace OpenEug.TenTrees.Module.Grower.Repository
         Models.Grower GetGrower(int growerId);
         Models.Grower GetGrower(int growerId, bool tracking);
         IEnumerable<Models.Grower> GetAllGrowers(int? villageId = null);
+        (List<GardenMapPin> Pins, int Page, int PageCount, int TotalCount) GetGardenMapPins(
+            int? villageId, int? cohortId, string mentorUsername, int page, int pageSize);
         IEnumerable<Models.Grower> GetGrowersByVillage(int villageId);
         IEnumerable<Models.Grower> GetGrowersByMentor(string mentorUsername);
         IEnumerable<Models.Grower> GetGrowersByStatus(GrowerStatus status, int? villageId = null);
@@ -61,6 +63,37 @@ namespace OpenEug.TenTrees.Module.Grower.Repository
             }
 
             return query.ToList();
+        }
+
+        public (List<GardenMapPin> Pins, int Page, int PageCount, int TotalCount) GetGardenMapPins(
+            int? villageId, int? cohortId, string mentorUsername, int page, int pageSize)
+        {
+            using var db = _factory.CreateDbContext();
+            var query = db.Grower.AsNoTracking()
+                .Where(g => g.GardenLatitude.HasValue && g.GardenLongitude.HasValue);
+
+            if (mentorUsername != null)
+                query = query.Where(g => g.MentorUsername == mentorUsername);
+            if (villageId.HasValue)
+                query = query.Where(g => g.VillageId == villageId.Value);
+            if (cohortId.HasValue)
+                query = query.Where(g => db.GrowerCohort.Any(m => m.GrowerId == g.GrowerId && m.CohortId == cohortId.Value));
+
+            var pins = query.OrderBy(g => g.GrowerName).ThenBy(g => g.GrowerId)
+                .Select(g => new GardenMapPin(g.GrowerId, g.GrowerName, g.GardenLatitude.Value,
+                    g.GardenLongitude.Value, g.GardenLocationAccuracyMeters,
+                    g.GardenLocationCapturedOn, g.GardenLocationCapturedBy));
+
+            if (pageSize == GardenMapData.AllRecords)
+            {
+                var allPins = pins.ToList();
+                return (allPins, 1, 1, allPins.Count);
+            }
+
+            var totalCount = query.Count();
+            var pageCount = Math.Max(1, (int)Math.Ceiling(totalCount / (double)pageSize));
+            page = Math.Clamp(page, 1, pageCount);
+            return (pins.Skip((page - 1) * pageSize).Take(pageSize).ToList(), page, pageCount, totalCount);
         }
 
         public IEnumerable<Models.Grower> GetGrowersByVillage(int villageId)

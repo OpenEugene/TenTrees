@@ -1,8 +1,10 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
+using System.Linq;
 using Microsoft.AspNetCore.Mvc;
 using OpenEug.TenTrees.Module.Grower.Services;
 using OpenEug.TenTrees.Models;
+using OpenEug.TenTrees.Shared;
 using Oqtane.Controllers;
 using Oqtane.Enums;
 using Oqtane.Infrastructure;
@@ -76,6 +78,24 @@ namespace OpenEug.TenTrees.Module.Grower.Controllers
                 _logger.Log(LogLevel.Error, this, LogFunction.Read, "Grower GetAll Failed {VillageId} {Error}", villageId, ex.ToString());
                 return StatusCode(StatusCodes.Status500InternalServerError);
             }
+        }
+
+        [HttpGet("garden-map")]
+        [Authorize(Policy = PolicyNames.ViewModule, Roles = AppRoleNames.GardenMapViewers)]
+        [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
+        public async Task<ActionResult<GardenMapData>> GetGardenMap(int moduleId, int? villageId = null, int? cohortId = null,
+            int page = 1, int pageSize = GardenMapData.DefaultPageSize)
+        {
+            if (!IsAuthorizedEntityId(EntityNames.Module, moduleId))
+                return Forbid();
+            if (!ModelState.IsValid || villageId <= 0 || cohortId <= 0 || page < 1 || !GardenMapData.PageSizes.Contains(pageSize))
+                return BadRequest();
+
+            var map = await _growerService.GetGardenMapAsync(moduleId, villageId, cohortId, page, pageSize);
+            if (map == null)
+                return Forbid();
+
+            return Ok(map);
         }
 
         [HttpPost("toggle-status")]
