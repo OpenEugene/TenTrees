@@ -166,22 +166,25 @@ else
                         }
                     </div>
                     <p class="small text-muted">@Localizer["Message.LocationPermissionHelp"]</p>
-                    <button type="button"
-                            class="btn btn-primary btn-lg w-100 w-sm-auto"
-                            style="min-height: 44px;"
-                            @onclick="CaptureGardenLocationAsync"
-                            disabled="@(_isCapturingLocation || _isSaving)">
-                        @if (_isCapturingLocation)
-                        {
-                            <span class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>
-                            <span>@Localizer["Action.CapturingLocation"]</span>
-                        }
-                        else
-                        {
-                            <span class="oi oi-map-marker me-2" aria-hidden="true"></span>
-                            <span>@(_grower.GardenLatitude.HasValue ? Localizer["Action.RecaptureLocation"] : Localizer["Action.CaptureLocation"])</span>
-                        }
-                    </button>
+                    @* Full width on phones, natural width from the sm breakpoint up. *@
+                    <div class="d-grid d-sm-block">
+                        <button type="button"
+                                class="btn btn-primary btn-lg"
+                                style="min-height: 44px;"
+                                @onclick="CaptureGardenLocationAsync"
+                                disabled="@(_isCapturingLocation || _isSaving)">
+                            @if (_isCapturingLocation)
+                            {
+                                <span class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>
+                                <span>@Localizer["Action.CapturingLocation"]</span>
+                            }
+                            else
+                            {
+                                <span class="oi oi-map-marker me-2" aria-hidden="true"></span>
+                                <span>@(_grower.GardenLatitude.HasValue ? Localizer["Action.RecaptureLocation"] : Localizer["Action.CaptureLocation"])</span>
+                            }
+                        </button>
+                    </div>
                 </div>
             </div>
 
