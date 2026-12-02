@@ -114,6 +114,10 @@
         {
             // The map may already be gone during navigation.
         }
+        catch (JSDisconnectedException)
+        {
+            // The circuit has closed (tab closed or reloaded), so there is no map to remove.
+        }
         finally
         {
             _callback?.Dispose();
