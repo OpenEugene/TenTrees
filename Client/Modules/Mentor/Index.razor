@@ -22,7 +22,7 @@ else
 
         <!-- Filters -->
         <div class="row g-2 mb-3">
-            <div class="col-12 col-md-4">
+            <div class="col-12 col-md-3">
                 <label class="form-label" for="filterVillage">@Localizer["Filter.Village"]</label>
                 <select id="filterVillage" class="form-select" @bind="_villageFilter" @bind:after="@(() => _page = 1)">
                     <option value="0">@Localizer["Filter.AllVillages"]</option>
@@ -32,11 +32,21 @@ else
                     }
                 </select>
             </div>
-            <div class="col-12 col-md-4">
+            <div class="col-12 col-md-3">
                 <label class="form-label" for="filterName">@Localizer["Filter.Name"]</label>
                 <input id="filterName" type="text" class="form-control" @bind="_nameFilter" @bind:event="oninput" @bind:after="@(() => _page = 1)" placeholder="@Localizer["Filter.SearchPlaceholder"]" />
             </div>
-            <div class="col-12 col-md-4 d-flex align-items-end">
+            <div class="col-12 col-md-3">
+                <label class="form-label" for="mentorSort">@Localizer["Sort.Label"]</label>
+                <select id="mentorSort" class="form-select" @bind="_sort" @bind:after="@(() => _page = 1)">
+                    <option value="">@Localizer["Sort.Surname"]</option>
+                    <option value="firstname">@Localizer["Sort.FirstName"]</option>
+                    <option value="username">@Localizer["Sort.Username"]</option>
+                    <option value="village">@Localizer["Sort.Village"]</option>
+                    <option value="growers">@Localizer["Sort.Growers"]</option>
+                </select>
+            </div>
+            <div class="col-12 col-md-3 d-flex align-items-end">
                 <div class="form-check">
                     <input id="showInactive" type="checkbox" class="form-check-input" @bind="_showInactive" @bind:after="@(() => _page = 1)" />
                     <label class="form-check-label" for="showInactive">@Localizer["Filter.ShowInactive"]</label>
@@ -168,6 +178,7 @@ else
     private int _villageFilter;
     private string _nameFilter = "";
     private bool _showInactive;
+    private string _sort = "";   // "" = surname A to Z
     private int _page = 1;
     private const int _pageSize = 12;
 
@@ -196,7 +207,25 @@ else
                 (m.Username?.ToLowerInvariant().Contains(f) ?? false));
         }
 
-        return q.OrderBy(m => m.DisplayName);
+        // Display names are one field, so the surname is taken to be the last word.
+        // Every order falls back to surname, then the rest of the name, then username.
+        var names = StringComparer.CurrentCultureIgnoreCase;
+        var rows = q.Select(m =>
+        {
+            var parts = (m.DisplayName ?? string.Empty).Split(' ', StringSplitOptions.RemoveEmptyEntries);
+            return (Mentor: m, Surname: parts.LastOrDefault() ?? string.Empty, Given: string.Join(' ', parts.SkipLast(1)));
+        });
+
+        var ordered = _sort switch
+        {
+            "firstname" => rows.OrderBy(x => x.Given, names).ThenBy(x => x.Surname, names),
+            "username" => rows.OrderBy(x => x.Mentor.Username, names).ThenBy(x => x.Surname, names),
+            "village" => rows.OrderBy(x => x.Mentor.VillageName, names).ThenBy(x => x.Surname, names).ThenBy(x => x.Given, names),
+            "growers" => rows.OrderByDescending(x => x.Mentor.GrowerCount).ThenBy(x => x.Surname, names).ThenBy(x => x.Given, names),
+            _ => rows.OrderBy(x => x.Surname, names).ThenBy(x => x.Given, names)
+        };
+
+        return ordered.ThenBy(x => x.Mentor.Username, names).Select(x => x.Mentor);
     }
 }
 

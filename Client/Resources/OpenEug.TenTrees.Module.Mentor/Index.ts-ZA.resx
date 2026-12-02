@@ -87,4 +87,22 @@
   <data name="AriaLabel.Next" xml:space="preserve">
     <value>Landzelaka</value>
   </data>
+  <data name="Sort.Label" xml:space="preserve">
+    <value>Hlela hi</value>
+  </data>
+  <data name="Sort.Surname" xml:space="preserve">
+    <value>Xivongo (A ku ya eka Z)</value>
+  </data>
+  <data name="Sort.FirstName" xml:space="preserve">
+    <value>Vito ro sungula</value>
+  </data>
+  <data name="Sort.Username" xml:space="preserve">
+    <value>Vito ra mutirhisi</value>
+  </data>
+  <data name="Sort.Village" xml:space="preserve">
+    <value>Rixaka</value>
+  </data>
+  <data name="Sort.Growers" xml:space="preserve">
+    <value>Valimi vo tala ku sungula</value>
+  </data>
 </root>

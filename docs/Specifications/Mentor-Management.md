@@ -10,7 +10,7 @@ A Mentor is an Oqtane user assigned the **"Mentor" role** — there is no separa
 
 ## Mentor list
 
-The Mentor management page lists all users in the Mentor role with columns: Name, Username, Email, Assigned Village, Grower Count, Active. The list can be filtered by village (e.g. choosing "Orpen Gate Village" hides mentors assigned to "Londelozzi") and searched by name, where typing "Bondi" narrows the list to mentors whose name contains that text.
+The Mentor management page lists all users in the Mentor role with columns: Name, Username, Email, Assigned Village, Grower Count, Active. The list can be filtered by village (e.g. choosing "Orpen Gate Village" hides mentors assigned to "Londelozzi") and searched by name, where typing "Bondi" narrows the list to mentors whose name contains that text. The list is sorted by surname (the last word of the name) by default, and **Sort by** can order it by first name, username, village, or most growers first.
 
 ## Creating and editing mentors
 
