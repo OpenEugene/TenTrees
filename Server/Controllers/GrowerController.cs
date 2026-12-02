@@ -86,16 +86,24 @@ namespace OpenEug.TenTrees.Module.Grower.Controllers
         public async Task<ActionResult<GardenMapData>> GetGardenMap(int moduleId, int? villageId = null, int? cohortId = null,
             int page = 1, int pageSize = GardenMapData.DefaultPageSize)
         {
-            if (!IsAuthorizedEntityId(EntityNames.Module, moduleId))
-                return Forbid();
-            if (!ModelState.IsValid || villageId <= 0 || cohortId <= 0 || page < 1 || !GardenMapData.PageSizes.Contains(pageSize))
-                return BadRequest();
+            try
+            {
+                if (!IsAuthorizedEntityId(EntityNames.Module, moduleId))
+                    return StatusCode(StatusCodes.Status403Forbidden);
+                if (!ModelState.IsValid || villageId <= 0 || cohortId <= 0 || page < 1 || !GardenMapData.PageSizes.Contains(pageSize))
+                    return BadRequest();
 
-            var map = await _growerService.GetGardenMapAsync(moduleId, villageId, cohortId, page, pageSize);
-            if (map == null)
-                return Forbid();
+                var map = await _growerService.GetGardenMapAsync(moduleId, villageId, cohortId, page, pageSize);
+                if (map == null)
+                    return StatusCode(StatusCodes.Status403Forbidden);
 
-            return Ok(map);
+                return Ok(map);
+            }
+            catch (Exception ex)
+            {
+                _logger.Log(LogLevel.Error, this, LogFunction.Read, "Grower Garden Map Failed {ModuleId} {Error}", moduleId, ex.ToString());
+                return StatusCode(StatusCodes.Status500InternalServerError);
+            }
         }
 
         [HttpPost("toggle-status")]

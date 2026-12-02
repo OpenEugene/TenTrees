@@ -24,7 +24,6 @@ namespace OpenEug.TenTrees.Module.Grower.Services
         private readonly IHttpContextAccessor _accessor;
         private readonly IAssessmentPhotoFolderService _photoFolders;
         private readonly Alias _alias;
-        private readonly Oqtane.Repository.IModuleRepository _modules;
         private readonly IConfiguration _configuration;
         private bool _userResolved;
         private bool _isMentor;
@@ -37,7 +36,6 @@ namespace OpenEug.TenTrees.Module.Grower.Services
             ILogManager logger,
             IHttpContextAccessor accessor,
             IAssessmentPhotoFolderService photoFolders,
-            Oqtane.Repository.IModuleRepository modules,
             IConfiguration configuration)
         {
             _growerRepository = growerRepository;
@@ -46,7 +44,6 @@ namespace OpenEug.TenTrees.Module.Grower.Services
             _accessor = accessor;
             _photoFolders = photoFolders;
             _alias = tenantManager.GetAlias();
-            _modules = modules;
             _configuration = configuration;
         }
 
@@ -71,15 +68,6 @@ namespace OpenEug.TenTrees.Module.Grower.Services
         public Task<GardenMapData> GetGardenMapAsync(int moduleId, int? villageId = null, int? cohortId = null,
             int page = 1, int pageSize = GardenMapData.DefaultPageSize)
         {
-            var module = _modules.GetModule(moduleId, false);
-            var user = _accessor.HttpContext.User;
-            if (module == null || module.SiteId != _alias.SiteId ||
-                module.ModuleDefinitionName != "OpenEug.TenTrees.Module.Grower, OpenEug.TenTrees.Client.Oqtane" ||
-                !_userPermissions.IsAuthorized(user, _alias.SiteId, EntityNames.Module, moduleId, PermissionNames.View))
-            {
-                return Task.FromResult<GardenMapData>(null);
-            }
-
             var mentorUsername = IsMentor() ? CurrentUsername() : null;
             if (IsMentor() && string.IsNullOrWhiteSpace(mentorUsername))
                 return Task.FromResult<GardenMapData>(null);
