@@ -1,0 +1,82 @@
+.garden-map {
+    height: clamp(280px, 54vh, 620px);
+    z-index: 0;
+    scroll-margin-top: 5rem;
+}
+
+.garden-map:fullscreen {
+    width: 100%;
+    height: 100%;
+    border: 0 !important;
+    border-radius: 0 !important;
+}
+
+.garden-map.garden-map-expanded {
+    height: 90vh;
+    height: 90dvh;
+}
+
+.garden-map-fullscreen-button {
+    display: block;
+    min-height: 44px;
+    padding: 0.5rem 0.75rem;
+    border: 0;
+    background: white;
+    color: #212529;
+    font: inherit;
+    font-weight: 600;
+}
+
+.garden-map-fullscreen-button:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: -4px;
+}
+
+.garden-map-results .garden-map-record-link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+}
+
+.garden-map-row-button {
+    min-height: 44px;
+    white-space: nowrap;
+}
+
+.garden-map-tree-marker > span {
+    position: absolute;
+    inset: 5px 7px;
+    filter: drop-shadow(0 0 1px white) drop-shadow(0 1px 2px #18350e);
+}
+
+.garden-map-tree-marker > span::before {
+    content: "";
+    display: block;
+    width: 100%;
+    height: 100%;
+    background: #306b22;
+    clip-path: polygon(50% 0, 75% 32%, 64% 32%, 88% 61%, 74% 61%, 100% 85%,
+        59% 85%, 59% 100%, 41% 100%, 41% 85%, 0 85%, 26% 61%, 12% 61%,
+        36% 32%, 25% 32%);
+}
+
+.garden-map .leaflet-control-zoom a {
+    width: 44px;
+    height: 44px;
+    line-height: 44px;
+}
+
+.garden-map .leaflet-popup-close-button {
+    min-width: 44px;
+    min-height: 44px;
+}
+
+.garden-map .leaflet-popup-content-wrapper {
+    padding-inline-end: 18px;
+}
+
+.garden-map .garden-map-record-link {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+}

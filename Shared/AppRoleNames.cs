@@ -57,6 +57,8 @@ namespace OpenEug.TenTrees.Shared
         /// </summary>
         public const string HostUsers = "Host Users";
 
+        public const string GardenMapViewers = Mentor + "," + Educator + "," + ProjectManager + "," + TenTreesAdmin + "," + Admin + "," + HostUsers;
+
         /// <summary>
         /// Checks if a role can view all villages (not restricted to a single village)
         /// </summary>

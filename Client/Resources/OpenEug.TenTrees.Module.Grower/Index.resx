@@ -99,4 +99,7 @@
   <data name="Message.DeleteError" xml:space="preserve">
     <value>Unable to delete grower.</value>
   </data>
+  <data name="Action.GardenMap" xml:space="preserve">
+    <value>Garden map</value>
+  </data>
 </root>

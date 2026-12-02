@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Http;
+using Microsoft.Extensions.Configuration;
 using Oqtane.Enums;
 using Oqtane.Infrastructure;
 using Oqtane.Models;
@@ -23,6 +24,7 @@ namespace OpenEug.TenTrees.Module.Grower.Services
         private readonly IHttpContextAccessor _accessor;
         private readonly IAssessmentPhotoFolderService _photoFolders;
         private readonly Alias _alias;
+        private readonly IConfiguration _configuration;
         private bool _userResolved;
         private bool _isMentor;
         private string _currentUsername;
@@ -33,7 +35,8 @@ namespace OpenEug.TenTrees.Module.Grower.Services
             ITenantManager tenantManager,
             ILogManager logger,
             IHttpContextAccessor accessor,
-            IAssessmentPhotoFolderService photoFolders)
+            IAssessmentPhotoFolderService photoFolders,
+            IConfiguration configuration)
         {
             _growerRepository = growerRepository;
             _userPermissions = userPermissions;
@@ -41,6 +44,7 @@ namespace OpenEug.TenTrees.Module.Grower.Services
             _accessor = accessor;
             _photoFolders = photoFolders;
             _alias = tenantManager.GetAlias();
+            _configuration = configuration;
         }
 
         public Task<Models.Grower> GetGrowerAsync(int growerId)
@@ -59,6 +63,20 @@ namespace OpenEug.TenTrees.Module.Grower.Services
                 growers = growers.Where(g => g.MentorUsername == CurrentUsername()).ToList();
             }
             return Task.FromResult(growers);
+        }
+
+        public Task<GardenMapData> GetGardenMapAsync(int moduleId, int? villageId = null, int? cohortId = null,
+            int page = 1, int pageSize = GardenMapData.DefaultPageSize)
+        {
+            var mentorUsername = IsMentor() ? CurrentUsername() : null;
+            if (IsMentor() && string.IsNullOrWhiteSpace(mentorUsername))
+                return Task.FromResult<GardenMapData>(null);
+
+            var result = _growerRepository.GetGardenMapPins(villageId, cohortId, mentorUsername, page, pageSize);
+            var tileUrl = _configuration["GardenMap:TileUrl"] ?? "https://tile.openstreetmap.org/{z}/{x}/{y}.png";
+            var tileAttribution = _configuration["GardenMap:TileAttribution"] ?? "© OpenStreetMap contributors";
+            return Task.FromResult(new GardenMapData(result.Pins, tileUrl, tileAttribution, result.Page,
+                result.PageCount, result.TotalCount));
         }
 
         public Task<Models.Grower> ToggleActiveStatusAsync(int growerId, int moduleId)

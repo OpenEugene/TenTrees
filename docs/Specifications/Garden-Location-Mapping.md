@@ -31,6 +31,18 @@ Centre staff can open a mapping record that has no GPS coordinates and enter lat
 
 When starting a new mapping, the mentor can search existing enrollments by name (e.g. "Mary" finds "Mary Nkuna" but not "Grace Sithole"). Selecting a result auto-fills the grower name, house number, and village from the enrollment — for Mary Nkuna, that would be house number 42 in Orpen Gate Village.
 
+## Viewing gardens on the map
+
+Open **Garden map** from **Grower** to see growers with saved garden locations. Use the village and cohort filters to narrow the list. The map and table show 25 gardens per page by default. Use Records per page to choose 25, 50, 100, 500, 1,000, or All matching gardens. Use the page controls to see more results. Changing a filter or the page size returns you to the first page. Mentors see their assigned growers. Educators, project managers, and administrators with access to Grower can see locations across villages.
+
+Select a pin to see the grower's name and open their record. If growers share the same saved coordinates, the popup links to each of their records. When the device reported GPS accuracy, the circle around the selected pin shows the estimated accuracy in metres. Growers without a saved location are omitted. If the background map cannot load, use the grower links below it.
+
+Use **Full screen** for a larger map on a tablet. The mapped gardens table shows when each pin was captured in your local time, who captured it, and the reported accuracy. Select **Show on map** to jump to that grower's pin.
+
+The background map uses OpenStreetMap and needs an internet connection to load new areas.
+
+The CUBOT TAB KingKong 2 is the reference tablet for the Garden Map. See the hardware specifications and Android Studio emulator setup. [Field Tablet](../Project/Field-Tablet.md)
+
 ## Related pages
 
 - [Grower Enrollment](/Specifications/Grower-Enrollment)
