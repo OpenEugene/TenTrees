@@ -60,8 +60,15 @@ OpenEug.TenTrees.Grower = {
     };
 
     grower.getGardenMapCenter = function (element) {
-        const center = maps.get(element)?.map.getCenter();
-        return center ? { latitude: center.lat, longitude: center.wrap().lng } : null;
+        const state = maps.get(element);
+        if (!state?.placementActive) return null;
+
+        const center = state.map.getCenter();
+        return { latitude: center.lat, longitude: center.wrap().lng };
+    };
+
+    grower.setGardenPinPlacement = function (element, enabled) {
+        maps.get(element)?.setPlacement(enabled);
     };
 
     function addFullscreenControl(map, element, labels) {
@@ -125,9 +132,7 @@ OpenEug.TenTrees.Grower = {
     }
 
     grower.showGardenMap = function (element, tileStatus, pins, tileUrl, attribution,
-        openRecord, tilesUnavailable, accuracyLabel, zoomIn, zoomOut, controls, editor, placementEnabled, keepView) {
-        const previous = keepView ? maps.get(element)?.map : null;
-        const previousView = previous ? [previous.getCenter(), previous.getZoom()] : null;
+        openRecord, tilesUnavailable, accuracyLabel, zoomIn, zoomOut, controls, editor, placementEnabled) {
         grower.removeGardenMap(element);
         tileStatus.textContent = "";
 
@@ -140,15 +145,42 @@ OpenEug.TenTrees.Grower = {
         });
         observer.observe(document.body, { childList: true, subtree: true });
         const markers = new Map();
-        maps.set(element, { map, observer, markers });
+        let tilesReady = false;
+        let placementRequested = false;
+        const state = {
+            map, observer, markers, placementActive: false,
+            setPlacement(enabled) {
+                placementRequested = enabled;
+                state.placementActive = enabled && tilesReady;
+                element.classList.toggle("garden-map-placing", state.placementActive);
+                for (const marker of markers.values()) {
+                    if (state.placementActive) marker.dragging.enable();
+                    else marker.dragging.disable();
+                }
+            }
+        };
+        maps.set(element, state);
 
         try {
             L.control.zoom({ zoomInTitle: zoomIn, zoomOutTitle: zoomOut }).addTo(map);
             if (controls) addFullscreenControl(map, element, controls);
-            element.classList.toggle("garden-map-placing", Boolean(placementEnabled));
-            const placePin = position => editor.invokeMethodAsync("PlacePinAsync", position.lat, position.wrap().lng)
-                .catch(error => console.warn("Could not place the garden pin", error));
-            if (placementEnabled) map.on("click", event => placePin(event.latlng));
+            const placePin = position => {
+                if (state.placementActive) {
+                    editor.invokeMethodAsync("PlacePinAsync", position.lat, position.wrap().lng)
+                        .catch(error => console.warn("Could not place the garden pin", error));
+                }
+            };
+            if (editor) map.on("click", event => placePin(event.latlng));
+
+            function setTilesReady(ready) {
+                if (tilesReady === ready) return;
+                tilesReady = ready;
+                if (editor) {
+                    state.setPlacement(placementRequested);
+                    editor.invokeMethodAsync("SetTilesAvailabilityAsync", ready)
+                        .catch(error => console.warn("Could not update garden map tile availability", error));
+                }
+            }
 
             if (tileUrl) {
                 const attributionNode = document.createElement("span");
@@ -160,8 +192,21 @@ OpenEug.TenTrees.Grower = {
                 } else {
                     attributionNode.textContent = attribution;
                 }
+                let tileFailed = false;
                 L.tileLayer(tileUrl, { maxZoom: 19, attribution: attributionNode.innerHTML })
-                    .on("tileerror", function () { tileStatus.textContent = tilesUnavailable; })
+                    .on("loading", function () {
+                        tileFailed = false;
+                        setTilesReady(false);
+                    })
+                    .on("tileerror", function () {
+                        tileFailed = true;
+                        tileStatus.textContent = tilesUnavailable;
+                        setTilesReady(false);
+                    })
+                    .on("load", function () {
+                        if (!tileFailed) tileStatus.textContent = "";
+                        setTilesReady(!tileFailed);
+                    })
                     .addTo(map);
             } else {
                 tileStatus.textContent = tilesUnavailable;
@@ -219,14 +264,14 @@ OpenEug.TenTrees.Grower = {
                     popup.append(otherLink);
                 }
 
-                const marker = L.marker(position, { icon: treeIcon, title: pin.growerName, draggable: placementEnabled })
+                const marker = L.marker(position, { icon: treeIcon, title: pin.growerName })
                     .bindPopup(popup)
                     .on("add", function () {
                         this.getElement().setAttribute("aria-label", pin.growerName);
                     })
                     .addTo(map);
                 markers.set(pin.growerId, marker);
-                if (placementEnabled) {
+                if (editor) {
                     marker.on("dragend", function () {
                         const newPosition = marker.getLatLng();
                         marker.setLatLng(position);
@@ -246,10 +291,9 @@ OpenEug.TenTrees.Grower = {
                     }
                 }
             }
-            if (previousView) {
-                map.setView(...previousView);
-            } else if (editor) {
+            if (editor) {
                 map.setView(pins.length ? [pins[0].latitude, pins[0].longitude] : [-24.5271, 31.1367], pins.length ? 17 : 11);
+                state.setPlacement(placementEnabled);
             } else {
                 map.fitBounds(bounds, { padding: [28, 28], maxZoom: 15 });
             }

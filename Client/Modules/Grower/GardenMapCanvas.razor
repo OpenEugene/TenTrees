@@ -22,6 +22,7 @@
     [Parameter] public bool PlacementEnabled { get; set; }
     [Parameter] public EventCallback<MapCoordinates> PositionChanged { get; set; }
     [Parameter] public EventCallback<bool> AvailabilityChanged { get; set; }
+    [Parameter] public EventCallback<bool> TilesAvailabilityChanged { get; set; }
 
     private ElementReference _element;
     private ElementReference _tileStatus;
@@ -33,25 +34,33 @@
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
-        if (_renderedPins != null && _renderedPins.SequenceEqual(Pins) &&
-            _renderedTiles == Tiles && _renderedPlacementEnabled == PlacementEnabled)
+        var mapChanged = _renderedPins == null || !_renderedPins.SequenceEqual(Pins) || _renderedTiles != Tiles;
+        if (!mapChanged && _renderedPlacementEnabled == PlacementEnabled)
             return;
 
-        var pinsChanged = _renderedPins == null || !_renderedPins.SequenceEqual(Pins);
         _renderedPins = Pins;
         _renderedTiles = Tiles;
         _renderedPlacementEnabled = PlacementEnabled;
 
-        if (_mapError)
-        {
-            _mapError = false;
-            StateHasChanged();
-        }
-
         try
         {
+            if (!mapChanged)
+            {
+                await JS.InvokeVoidAsync("OpenEug.TenTrees.Grower.setGardenPinPlacement", _element, PlacementEnabled);
+                return;
+            }
+
+            if (_mapError)
+            {
+                _mapError = false;
+                StateHasChanged();
+            }
+
             if (Editor)
+            {
                 _callback ??= DotNetObjectReference.Create(this);
+                await TilesAvailabilityChanged.InvokeAsync(false);
+            }
 
             var pins = Pins.Select(pin => new
             {
@@ -62,7 +71,7 @@
                 Tiles?.TileUrl, Tiles?.Attribution, Localizer["OpenRecord"].Value,
                 Localizer["TilesUnavailable"].Value, Localizer["Accuracy"].Value, Localizer["ZoomIn"].Value,
                 Localizer["ZoomOut"].Value, new { FullScreen = Localizer["FullScreen"].Value, ExitFullScreen = Localizer["ExitFullScreen"].Value },
-                _callback, PlacementEnabled, !pinsChanged);
+                _callback, PlacementEnabled);
             await AvailabilityChanged.InvokeAsync(true);
         }
         catch (JSDisconnectedException)
@@ -72,6 +81,7 @@
         catch (JSException)
         {
             _mapError = true;
+            await TilesAvailabilityChanged.InvokeAsync(false);
             await AvailabilityChanged.InvokeAsync(false);
             StateHasChanged();
         }
@@ -90,6 +100,9 @@
     [JSInvokable]
     public Task PlacePinAsync(decimal latitude, decimal longitude) =>
         PlacementEnabled ? PositionChanged.InvokeAsync(new(latitude, longitude)) : Task.CompletedTask;
+
+    [JSInvokable]
+    public Task SetTilesAvailabilityAsync(bool available) => TilesAvailabilityChanged.InvokeAsync(available);
 
     public async ValueTask DisposeAsync()
     {

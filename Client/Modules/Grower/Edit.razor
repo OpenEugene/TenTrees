@@ -171,24 +171,26 @@ else
                             <p class="text-success">@Localizer["Message.LocationSaved"]</p>
                         }
                     </div>
-                    @if (_scriptsReady && _grower.GrowerId > 0)
+                    @if (_scriptsReady && _grower.GrowerId > 0 && !_loadingMapTiles)
                     {
                         <div class="mb-3">
                             <GardenMapCanvas @key="_growerId" @ref="_gardenMap" Pins="LocationPins" Tiles="_gardenMapTiles"
                                              Editor="true" PlacementEnabled="_placingPin"
-                                             PositionChanged="PlaceGardenPinAsync" AvailabilityChanged="UpdateMapAvailability" />
+                                             PositionChanged="PlaceGardenPinAsync" AvailabilityChanged="UpdateMapAvailability"
+                                             TilesAvailabilityChanged="UpdateTilesAvailability" />
                             @if (_mapAvailable && IsAuthorizedPermission(PermissionNames.Edit))
                             {
                                 <div class="mt-2 d-flex flex-wrap gap-2">
                                     <button type="button" class="btn btn-outline-primary garden-map-row-button"
                                             aria-pressed="@(_placingPin ? "true" : "false")"
-                                            @onclick="TogglePinPlacement" disabled="@(_isSaving || _isCapturingLocation)">
+                                            @onclick="TogglePinPlacement"
+                                            disabled="@(_isSaving || _isCapturingLocation || (!_tilesAvailable && !_placingPin))">
                                         @Localizer[_placingPin ? "Action.CancelPlacement" : "Action.PlaceOrAdjustPin"]
                                     </button>
                                     @if (_placingPin)
                                     {
                                         <button type="button" class="btn btn-primary garden-map-row-button"
-                                                @onclick="PlaceAtMapCenterAsync" disabled="@(_isSaving || _isCapturingLocation)">
+                                                @onclick="PlaceAtMapCenterAsync" disabled="@(_isSaving || _isCapturingLocation || !_tilesAvailable)">
                                             @Localizer["Action.PlaceAtMapCenter"]
                                         </button>
                                     }
@@ -496,6 +498,8 @@ else
     private bool _scriptsReady;
     private bool _placingPin;
     private bool _mapAvailable;
+    private bool _tilesAvailable;
+    private bool _loadingMapTiles;
     private bool _locationSaved;
     private GardenMapCanvas? _gardenMap;
     private GardenMapTiles? _gardenMapTiles;
@@ -553,7 +557,6 @@ else
                     _locationSaved = false;
                     await LoadCohortDataAsync();
                     await LoadAssessmentsAsync();
-                    _gardenMapTiles ??= await GrowerService.GetGardenMapTilesAsync(ModuleState.ModuleId);
                 }
             }
         }
@@ -566,6 +569,9 @@ else
         {
             _isLoading = false;
         }
+
+        if (_grower.GrowerId > 0 && _gardenMapTiles == null)
+            await LoadGardenMapTilesAsync();
     }
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
@@ -579,6 +585,26 @@ else
     }
 
     private void UpdateMapAvailability(bool available) => _mapAvailable = available;
+
+    private void UpdateTilesAvailability(bool available) => _tilesAvailable = available;
+
+    private async Task LoadGardenMapTilesAsync()
+    {
+        _loadingMapTiles = true;
+        StateHasChanged();
+        try
+        {
+            _gardenMapTiles = await GrowerService.GetGardenMapTilesAsync(ModuleState.ModuleId);
+        }
+        catch (Exception ex)
+        {
+            await logger.LogError(ex, "Could not load garden map tiles for module {ModuleId}", ModuleState.ModuleId);
+        }
+        finally
+        {
+            _loadingMapTiles = false;
+        }
+    }
 
     private void TogglePinPlacement()
     {
@@ -601,7 +627,7 @@ else
 
     private async Task PlaceGardenPinAsync(GardenMapCanvas.MapCoordinates position)
     {
-        if (!_placingPin || _isSaving || _isCapturingLocation || !IsAuthorizedPermission(PermissionNames.Edit))
+        if (!_placingPin || !_tilesAvailable || _isSaving || _isCapturingLocation || !IsAuthorizedPermission(PermissionNames.Edit))
             return;
 
         _placingPin = false;
