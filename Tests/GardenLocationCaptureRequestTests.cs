@@ -39,6 +39,33 @@ public class GardenLocationCaptureRequestTests
     }
 
     [Theory]
+    [InlineData(GardenLocationSource.Manual)]
+    [InlineData(GardenLocationSource.GpsAdjusted)]
+    public void PlacedOrAdjustedPin_CannotClaimGpsAccuracy(GardenLocationSource source)
+    {
+        var request = new GardenLocationCaptureRequest
+        {
+            GrowerId = 1,
+            Latitude = -24.527100m,
+            Longitude = 31.136700m,
+            Source = source
+        };
+
+        Assert.Empty(Validate(request));
+        request.AccuracyMeters = 5m;
+        Assert.Contains(nameof(GardenLocationCaptureRequest.AccuracyMeters),
+            Assert.Single(Validate(request)).MemberNames);
+    }
+
+    [Fact]
+    public void UnknownLocationSource_FailsValidation()
+    {
+        var request = new GardenLocationCaptureRequest { GrowerId = 1, Source = (GardenLocationSource)99 };
+
+        Assert.NotEmpty(Validate(request));
+    }
+
+    [Theory]
     [InlineData("-90.000001", "0", "10")]
     [InlineData("90.000001", "0", "10")]
     [InlineData("0", "-180.000001", "10")]

@@ -37,4 +37,5 @@
   <data name="NextPage" xml:space="preserve"><value>Tluka leri landzelaka</value></data>
   <data name="RecordsPerPage" xml:space="preserve"><value>Tirhekhodo eka tluka</value></data>
   <data name="AllRecords" xml:space="preserve"><value>Hinkwato</value></data>
+  <data name="EditorMapUnavailable" xml:space="preserve"><value>Mepe a wu kotanga ku kombisiwa. U nga ha kuma ndhawu hi GPS.</value></data>
 </root>

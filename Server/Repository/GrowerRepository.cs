@@ -20,7 +20,7 @@ namespace OpenEug.TenTrees.Module.Grower.Repository
         IEnumerable<Models.Grower> GetActiveGrowers(int? villageId = null);
         Models.Grower AddGrower(Models.Grower grower);
         Models.Grower UpdateGrower(Models.Grower grower, bool updateGardenLocation = false);
-        Models.Grower UpdateGardenLocation(int growerId, decimal latitude, decimal longitude, decimal? accuracyMeters, DateTimeOffset capturedOn, string capturedBy);
+        Models.Grower UpdateGardenLocation(Models.Grower location);
         void DeleteGrower(int growerId);
         GrowerStatusSummary GetStatusSummary(int? villageId = null);
     }
@@ -146,6 +146,7 @@ namespace OpenEug.TenTrees.Module.Grower.Repository
                 entry.Property(g => g.GardenLocationAccuracyMeters).IsModified = false;
                 entry.Property(g => g.GardenLocationCapturedOn).IsModified = false;
                 entry.Property(g => g.GardenLocationCapturedBy).IsModified = false;
+                entry.Property(g => g.GardenLocationSource).IsModified = false;
             }
             db.SaveChanges();
             if (!updateGardenLocation)
@@ -153,26 +154,21 @@ namespace OpenEug.TenTrees.Module.Grower.Repository
             return grower;
         }
 
-        public Models.Grower UpdateGardenLocation(int growerId, decimal latitude, decimal longitude, decimal? accuracyMeters, DateTimeOffset capturedOn, string capturedBy)
+        public Models.Grower UpdateGardenLocation(Models.Grower location)
         {
             using var db = _factory.CreateDbContext();
-            var grower = db.Grower.Find(growerId);
+            var grower = db.Grower.Find(location.GrowerId);
             if (grower == null)
             {
                 return null;
             }
 
-            grower.GardenLatitude = latitude;
-            grower.GardenLongitude = longitude;
-            grower.GardenLocationAccuracyMeters = accuracyMeters;
-            grower.GardenLocationCapturedOn = capturedOn;
-            grower.GardenLocationCapturedBy = capturedBy;
-            var entry = db.Entry(grower);
-            entry.Property(g => g.GardenLatitude).IsModified = true;
-            entry.Property(g => g.GardenLongitude).IsModified = true;
-            entry.Property(g => g.GardenLocationAccuracyMeters).IsModified = true;
-            entry.Property(g => g.GardenLocationCapturedOn).IsModified = true;
-            entry.Property(g => g.GardenLocationCapturedBy).IsModified = true;
+            grower.GardenLatitude = location.GardenLatitude;
+            grower.GardenLongitude = location.GardenLongitude;
+            grower.GardenLocationAccuracyMeters = location.GardenLocationAccuracyMeters;
+            grower.GardenLocationCapturedOn = location.GardenLocationCapturedOn;
+            grower.GardenLocationCapturedBy = location.GardenLocationCapturedBy;
+            grower.GardenLocationSource = location.GardenLocationSource;
             db.SaveChanges();
             return grower;
         }

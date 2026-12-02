@@ -16,7 +16,7 @@ namespace OpenEug.TenTrees.Models
         public string Notes { get; set; }
     }
 
-    public class GardenLocationCaptureRequest
+    public class GardenLocationCaptureRequest : IValidatableObject
     {
         // Largest reported GPS accuracy (in meters) accepted for a garden pin.
         // The edit page checks this before sending so it can show a specific message.
@@ -32,6 +32,15 @@ namespace OpenEug.TenTrees.Models
 
         [Range(0d, MaxAccuracyMeters)]
         public decimal? AccuracyMeters { get; set; }
+
+        [EnumDataType(typeof(GardenLocationSource))]
+        public GardenLocationSource Source { get; set; }
+
+        public System.Collections.Generic.IEnumerable<ValidationResult> Validate(ValidationContext validationContext)
+        {
+            if (Source != GardenLocationSource.Gps && AccuracyMeters.HasValue)
+                yield return new ValidationResult("Only GPS readings have reported accuracy.", new[] { nameof(AccuracyMeters) });
+        }
     }
 
     public class GrowerEditWithLocationRequest
@@ -45,6 +54,8 @@ namespace OpenEug.TenTrees.Models
 
     public record GardenMapPin(int GrowerId, string GrowerName, decimal Latitude, decimal Longitude,
         decimal? AccuracyMeters, DateTimeOffset? CapturedOn, string? CapturedBy);
+
+    public record GardenMapTiles(string TileUrl, string Attribution);
 
     public record GardenMapData(System.Collections.Generic.List<GardenMapPin> Pins, string TileUrl, string TileAttribution,
         int Page, int PageCount, int TotalCount)

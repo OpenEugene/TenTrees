@@ -45,6 +45,12 @@ namespace OpenEug.TenTrees.Module.Grower.Services
             return GetJsonAsync<GardenMapData>(CreateAuthorizationPolicyUrl(url, EntityNames.Module, moduleId));
         }
 
+        public Task<GardenMapTiles> GetGardenMapTilesAsync(int moduleId)
+        {
+            var url = $"{ApiUrl}/garden-map/tiles?moduleId={moduleId}";
+            return GetJsonAsync<GardenMapTiles>(CreateAuthorizationPolicyUrl(url, EntityNames.Module, moduleId));
+        }
+
         public async Task<Models.Grower> ToggleActiveStatusAsync(int growerId, int moduleId)
         {
             var request = new StatusToggleRequest { GrowerId = growerId };

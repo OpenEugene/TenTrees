@@ -11,6 +11,29 @@
     border-radius: 0 !important;
 }
 
+.garden-map-editor {
+    height: clamp(250px, 35vh, 380px);
+}
+
+.garden-map.garden-map-placing {
+    cursor: crosshair;
+}
+
+.garden-map-placing::after {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 1.25rem;
+    height: 1.25rem;
+    transform: translate(-50%, -50%);
+    background: linear-gradient(#212529, #212529) center / 100% 2px no-repeat,
+        linear-gradient(#212529, #212529) center / 2px 100% no-repeat;
+    filter: drop-shadow(0 0 1px white);
+    pointer-events: none;
+    z-index: 450;
+}
+
 .garden-map.garden-map-expanded {
     height: 90vh;
     height: 90dvh;

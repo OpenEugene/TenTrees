@@ -283,10 +283,7 @@
     <value>Ndhawu yi karhi yi kumiwa...</value>
   </data>
   <data name="Message.LocationPending" xml:space="preserve">
-    <value>Ndhawu yi khomiwile. Hlawula Hlayisa ku yi hlayisa swin’we ni ku cinca ka wena.</value>
-  </data>
-  <data name="Message.LocationCaptured" xml:space="preserve">
-    <value>Ndhawu ya ntanga yi tsariwile.</value>
+    <value>Ndhawu yi rindzele ku hlayisiwa. Hlawula Hlayisa ku yi hlayisa swin’we ni ku cinca ka wena.</value>
   </data>
   <data name="Message.LocationPermissionDenied" xml:space="preserve">
     <value>Mpfumelelo wa ndhawu wu ariwile. Pfumelela ku tirhisiwa ka ndhawu eka browser kutani u ringeta nakambe.</value>
@@ -306,4 +303,14 @@
   <data name="Message.LocationSaveError" xml:space="preserve">
     <value>Ndhawu ya ntanga a yi hlayisekanga. Kombela u ringeta nakambe.</value>
   </data>
+  <data name="Label.LocationSource" xml:space="preserve"><value>Ndlela leyi yi vekiweke ha yona</value></data>
+  <data name="Label.LocationGps" xml:space="preserve"><value>Yi kumiwile hi GPS</value></data>
+  <data name="Label.LocationGpsAdjusted" xml:space="preserve"><value>GPS, yi lulamisiwile eka mepe</value></data>
+  <data name="Label.LocationManual" xml:space="preserve"><value>Yi vekiwile hi voko</value></data>
+  <data name="Label.LocationSourceUnknown" xml:space="preserve"><value>A swi tsariwanga</value></data>
+  <data name="Action.PlaceOrAdjustPin" xml:space="preserve"><value>Veka kumbe lulamisa mfungho</value></data>
+  <data name="Action.CancelPlacement" xml:space="preserve"><value>Khansela ku veka mfungho</value></data>
+  <data name="Action.PlaceAtMapCenter" xml:space="preserve"><value>Veka mfungho exivindzini xa mepe</value></data>
+  <data name="Message.PinPlacementHelp" xml:space="preserve"><value>Khumba mepe, koka mfungho, kumbe fambisa mepe u veka mfungho exivindzini.</value></data>
+  <data name="Message.LocationSaved" xml:space="preserve"><value>Ndhawu ya xirhapa yi hlayisiwile.</value></data>
 </root>

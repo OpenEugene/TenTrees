@@ -59,6 +59,11 @@ OpenEug.TenTrees.Grower = {
         marker.getElement()?.focus({ preventScroll: true });
     };
 
+    grower.getGardenMapCenter = function (element) {
+        const center = maps.get(element)?.map.getCenter();
+        return center ? { latitude: center.lat, longitude: center.wrap().lng } : null;
+    };
+
     function addFullscreenControl(map, element, labels) {
         const control = L.control({ position: "topright" });
         const listeners = new AbortController();
@@ -120,11 +125,13 @@ OpenEug.TenTrees.Grower = {
     }
 
     grower.showGardenMap = function (element, tileStatus, pins, tileUrl, attribution,
-        openRecord, tilesUnavailable, accuracyLabel, zoomIn, zoomOut, controls) {
+        openRecord, tilesUnavailable, accuracyLabel, zoomIn, zoomOut, controls, editor, placementEnabled, keepView) {
+        const previous = keepView ? maps.get(element)?.map : null;
+        const previousView = previous ? [previous.getCenter(), previous.getZoom()] : null;
         grower.removeGardenMap(element);
         tileStatus.textContent = "";
 
-        if (!element.isConnected || !pins.length) return;
+        if (!element.isConnected || (!pins.length && !editor)) return;
         if (!window.L) throw new Error("Leaflet is unavailable.");
 
         const map = L.map(element, { zoomControl: false });
@@ -138,6 +145,10 @@ OpenEug.TenTrees.Grower = {
         try {
             L.control.zoom({ zoomInTitle: zoomIn, zoomOutTitle: zoomOut }).addTo(map);
             if (controls) addFullscreenControl(map, element, controls);
+            element.classList.toggle("garden-map-placing", Boolean(placementEnabled));
+            const placePin = position => editor.invokeMethodAsync("PlacePinAsync", position.lat, position.wrap().lng)
+                .catch(error => console.warn("Could not place the garden pin", error));
+            if (placementEnabled) map.on("click", event => placePin(event.latlng));
 
             if (tileUrl) {
                 const attributionNode = document.createElement("span");
@@ -187,11 +198,13 @@ OpenEug.TenTrees.Grower = {
                     popup.append(accuracy);
                 }
 
-                const link = document.createElement("a");
-                link.href = pin.url;
-                link.className = "garden-map-record-link";
-                link.textContent = openRecord;
-                popup.append(link);
+                if (pin.url) {
+                    const link = document.createElement("a");
+                    link.href = pin.url;
+                    link.className = "garden-map-record-link";
+                    link.textContent = openRecord;
+                    popup.append(link);
+                }
 
                 // Markers that share a GPS fix sit on top of each other.
                 // Keep all their records reachable from the visible marker.
@@ -206,27 +219,40 @@ OpenEug.TenTrees.Grower = {
                     popup.append(otherLink);
                 }
 
-                const marker = L.marker(position, { icon: treeIcon, title: pin.growerName })
+                const marker = L.marker(position, { icon: treeIcon, title: pin.growerName, draggable: placementEnabled })
                     .bindPopup(popup)
                     .on("add", function () {
                         this.getElement().setAttribute("aria-label", pin.growerName);
                     })
                     .addTo(map);
                 markers.set(pin.growerId, marker);
-                if (hasAccuracy) {
-                    let accuracyCircle;
-                    marker.on("popupopen", function () {
-                        accuracyCircle = L.circle(position, { radius: pin.accuracyMeters, interactive: false }).addTo(map);
-                    });
-                    marker.on("popupclose", function () {
-                        if (accuracyCircle) {
-                            accuracyCircle.remove();
-                            accuracyCircle = null;
-                        }
+                if (placementEnabled) {
+                    marker.on("dragend", function () {
+                        const newPosition = marker.getLatLng();
+                        marker.setLatLng(position);
+                        placePin(newPosition);
                     });
                 }
+                if (hasAccuracy) {
+                    let accuracyCircle;
+                    const showAccuracy = function () {
+                        accuracyCircle = L.circle(position, { radius: pin.accuracyMeters, interactive: false }).addTo(map);
+                    };
+                    if (editor) {
+                        showAccuracy();
+                    } else {
+                        marker.on("popupopen", showAccuracy);
+                        marker.on("popupclose", () => accuracyCircle?.remove());
+                    }
+                }
             }
-            map.fitBounds(bounds, { padding: [28, 28], maxZoom: 15 });
+            if (previousView) {
+                map.setView(...previousView);
+            } else if (editor) {
+                map.setView(pins.length ? [pins[0].latitude, pins[0].longitude] : [-24.5271, 31.1367], pins.length ? 17 : 11);
+            } else {
+                map.fitBounds(bounds, { padding: [28, 28], maxZoom: 15 });
+            }
         } catch (error) {
             grower.removeGardenMap(element);
             throw error;

@@ -1,0 +1,111 @@
+@using OpenEug.TenTrees.Models
+@namespace OpenEug.TenTrees.Module.Grower
+@implements IAsyncDisposable
+@inject IJSRuntime JS
+@inject IStringLocalizer<GardenMap> Localizer
+
+<div hidden="@_mapError">
+    <p role="status" @ref="_tileStatus"></p>
+    <div @ref="_element" role="region" aria-label="@Localizer["Title"]"
+         class="garden-map @(Editor ? "garden-map-editor" : "") border rounded"></div>
+</div>
+@if (_mapError)
+{
+    <p role="status">@Localizer[Editor ? "EditorMapUnavailable" : "MapUnavailable"]</p>
+}
+
+@code {
+    [Parameter, EditorRequired] public IReadOnlyList<GardenMapPin> Pins { get; set; } = Array.Empty<GardenMapPin>();
+    [Parameter] public GardenMapTiles? Tiles { get; set; }
+    [Parameter] public Func<int, string>? GrowerUrl { get; set; }
+    [Parameter] public bool Editor { get; set; }
+    [Parameter] public bool PlacementEnabled { get; set; }
+    [Parameter] public EventCallback<MapCoordinates> PositionChanged { get; set; }
+    [Parameter] public EventCallback<bool> AvailabilityChanged { get; set; }
+
+    private ElementReference _element;
+    private ElementReference _tileStatus;
+    private DotNetObjectReference<GardenMapCanvas>? _callback;
+    private IReadOnlyList<GardenMapPin>? _renderedPins;
+    private GardenMapTiles? _renderedTiles;
+    private bool _renderedPlacementEnabled;
+    private bool _mapError;
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (_renderedPins != null && _renderedPins.SequenceEqual(Pins) &&
+            _renderedTiles == Tiles && _renderedPlacementEnabled == PlacementEnabled)
+            return;
+
+        var pinsChanged = _renderedPins == null || !_renderedPins.SequenceEqual(Pins);
+        _renderedPins = Pins;
+        _renderedTiles = Tiles;
+        _renderedPlacementEnabled = PlacementEnabled;
+
+        if (_mapError)
+        {
+            _mapError = false;
+            StateHasChanged();
+        }
+
+        try
+        {
+            if (Editor)
+                _callback ??= DotNetObjectReference.Create(this);
+
+            var pins = Pins.Select(pin => new
+            {
+                pin.GrowerId, pin.GrowerName, pin.Latitude, pin.Longitude, pin.AccuracyMeters,
+                Url = GrowerUrl?.Invoke(pin.GrowerId)
+            }).ToArray();
+            await JS.InvokeVoidAsync("OpenEug.TenTrees.Grower.showGardenMap", _element, _tileStatus, pins,
+                Tiles?.TileUrl, Tiles?.Attribution, Localizer["OpenRecord"].Value,
+                Localizer["TilesUnavailable"].Value, Localizer["Accuracy"].Value, Localizer["ZoomIn"].Value,
+                Localizer["ZoomOut"].Value, new { FullScreen = Localizer["FullScreen"].Value, ExitFullScreen = Localizer["ExitFullScreen"].Value },
+                _callback, PlacementEnabled, !pinsChanged);
+            await AvailabilityChanged.InvokeAsync(true);
+        }
+        catch (JSDisconnectedException)
+        {
+            // The circuit ended during navigation.
+        }
+        catch (JSException)
+        {
+            _mapError = true;
+            await AvailabilityChanged.InvokeAsync(false);
+            StateHasChanged();
+        }
+    }
+
+    public ValueTask FocusPinAsync(int growerId) =>
+        JS.InvokeVoidAsync("OpenEug.TenTrees.Grower.focusGardenPin", _element, growerId);
+
+    public async Task PlaceAtCenterAsync()
+    {
+        var position = await JS.InvokeAsync<MapCoordinates?>("OpenEug.TenTrees.Grower.getGardenMapCenter", _element);
+        if (position != null)
+            await PositionChanged.InvokeAsync(position);
+    }
+
+    [JSInvokable]
+    public Task PlacePinAsync(decimal latitude, decimal longitude) =>
+        PlacementEnabled ? PositionChanged.InvokeAsync(new(latitude, longitude)) : Task.CompletedTask;
+
+    public async ValueTask DisposeAsync()
+    {
+        try
+        {
+            await JS.InvokeVoidAsync("OpenEug.TenTrees.Grower.removeGardenMap", _element);
+        }
+        catch (JSException)
+        {
+            // The map may already be gone during navigation.
+        }
+        finally
+        {
+            _callback?.Dispose();
+        }
+    }
+
+    public sealed record MapCoordinates(decimal Latitude, decimal Longitude);
+}

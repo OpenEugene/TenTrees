@@ -17,6 +17,7 @@ CREATE TABLE [dbo].[Grower] (
     [GardenLocationAccuracyMeters] DECIMAL (10, 2) NULL,
     [GardenLocationCapturedOn] DATETIMEOFFSET (7) NULL,
     [GardenLocationCapturedBy] NVARCHAR (256) NULL,
+    [GardenLocationSource] INT NULL,
     [CreatedBy]     NVARCHAR (256) NOT NULL,
     [CreatedOn]     DATETIME2 (7)  NOT NULL,
     [ModifiedBy]    NVARCHAR (256) NOT NULL,

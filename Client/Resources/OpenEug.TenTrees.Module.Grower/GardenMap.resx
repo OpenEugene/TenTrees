@@ -37,4 +37,5 @@
   <data name="NextPage" xml:space="preserve"><value>Next page</value></data>
   <data name="RecordsPerPage" xml:space="preserve"><value>Records per page</value></data>
   <data name="AllRecords" xml:space="preserve"><value>All</value></data>
+  <data name="EditorMapUnavailable" xml:space="preserve"><value>The map could not be displayed. You can still capture a GPS location.</value></data>
 </root>

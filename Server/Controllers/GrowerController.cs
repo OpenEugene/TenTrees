@@ -98,6 +98,20 @@ namespace OpenEug.TenTrees.Module.Grower.Controllers
             return Ok(map);
         }
 
+        [HttpGet("garden-map/tiles")]
+        [Authorize(Policy = PolicyNames.ViewModule)]
+        public async Task<ActionResult<GardenMapTiles>> GetGardenMapTiles(int moduleId)
+        {
+            if (!IsAuthorizedEntityId(EntityNames.Module, moduleId))
+                return Forbid();
+
+            var tiles = await _growerService.GetGardenMapTilesAsync(moduleId);
+            if (tiles == null)
+                return Forbid();
+
+            return Ok(tiles);
+        }
+
         [HttpPost("toggle-status")]
         [Authorize]
         public async Task<ActionResult<Models.Grower>> ToggleStatus([FromBody] StatusToggleRequest request, int moduleId)
