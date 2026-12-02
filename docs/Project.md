@@ -7,5 +7,6 @@ Project management and planning documents for the 10 Trees engagement (Open Euge
 - [BDD Project Plan](/Project/BDD-Project-Plan) — the full project plan for the 10 Trees digital platform.
 - [Meetings](/Project/Meetings) — meeting summaries and transcripts.
 - [Reference Documents](/Project/Reference-Documents) — original source documents (application forms, work plans, wireframes, and other files) preserved as attachments.
+- [Field Tablet](Project/Field-Tablet.md) — CUBOT tablet specifications and Android testing notes.
 
 See also [Specifications](/Specifications) for system behaviour documentation and [Plans](/Plans) for implementation and test plans.
