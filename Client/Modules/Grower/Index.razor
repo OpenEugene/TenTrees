@@ -118,6 +118,19 @@
     }
     else
     {
+        <div class="row mb-2">
+            <div class="col-md-4 col-xl-3">
+                <label for="growerSort">@Localizer["Sort.Label"]</label>
+                <select id="growerSort" class="form-select" @bind="_sort" @bind:after="ApplySort">
+                    <option value="">@Localizer["Sort.Surname"]</option>
+                    <option value="@SortSurnameDesc">@Localizer["Sort.SurnameDesc"]</option>
+                    <option value="@SortFirstName">@Localizer["Sort.FirstName"]</option>
+                    <option value="@SortVillage">@Localizer["Sort.Village"]</option>
+                    <option value="@SortStatus">@Localizer["Sort.Status"]</option>
+                    <option value="@SortExitDate">@Localizer["Sort.ExitDate"]</option>
+                </select>
+            </div>
+        </div>
         <Pager Items="@_growers"
                Format="Table"
                Class="table table-striped"
@@ -140,9 +153,10 @@
                 <td class="@rowClass">@context.GrowerName</td>
                 <td class="@rowClass">@GetVillageName(context.VillageId)</td>
                 <td class="@rowClass">
-                    <span class="badge @GetStatusBadgeClass(context.Status)">
+                    <span class="badge @GetStatusBadgeClass(context.Status)" title="@GetStatusDescription(context.Status)">
                         @GetStatusText(context.Status)
                     </span>
+                    <span class="visually-hidden">@GetStatusDescription(context.Status)</span>
                 </td>
                 <td class="@rowClass">@(context.ExitDate?.ToString("yyyy-MM-dd") ?? "-")</td>
                 <td class="@rowClass">
@@ -178,6 +192,13 @@
     private string _villageFilter = "";
     private string _cohortFilter = "";
     private string _mentorFilter = "";
+    private string _sort = "";               // "" = surname A to Z
+    private const string SortSurnameDesc = "surname-desc";
+    private const string SortFirstName = "firstname";
+    private const string SortVillage = "village";
+    private const string SortStatus = "status";
+    private const string SortExitDate = "exitdate";
+    private static readonly string[] SortOptions = { SortSurnameDesc, SortFirstName, SortVillage, SortStatus, SortExitDate };
     private bool _isLoading = false;
     private int _currentPage = 1;
     private const int _pageSize = 20;
@@ -204,6 +225,9 @@
             _cohortFilter = int.TryParse(cohort, out _) ? cohort : "";
 
             _mentorFilter = Uri.UnescapeDataString(PageState.QueryString.GetValueOrDefault("mentorId", ""));
+
+            var sort = PageState.QueryString.GetValueOrDefault("sort", "");
+            _sort = SortOptions.Contains(sort) ? sort : "";
 
             _currentPage = ParsePage(PageState.QueryString.GetValueOrDefault("page"));
             await LoadVillagesAsync();
@@ -319,7 +343,7 @@
                 .ToList();
         }
 
-        _growers = SortBySurname(_growers);
+        _growers = SortGrowers(_growers);
 
         await LoadSummaryAsync();
         StateHasChanged();
@@ -327,15 +351,38 @@
 
     // Names are stored as one field, so the surname is taken to be the last word.
     // Bracketed nicknames such as "(Xoni)" and stray punctuation are ignored.
-    // Ties fall back to the rest of the name, then the ID, so the order is stable.
-    private static List<Models.Grower> SortBySurname(List<Models.Grower> growers) =>
-        growers
-            .Select(g => (Grower: g, Parts: NameParts(g.GrowerName)))
-            .OrderBy(x => x.Parts.LastOrDefault() ?? string.Empty, StringComparer.CurrentCultureIgnoreCase)
-            .ThenBy(x => string.Join(' ', x.Parts.SkipLast(1)), StringComparer.CurrentCultureIgnoreCase)
-            .ThenBy(x => x.Grower.GrowerId)
-            .Select(x => x.Grower)
-            .ToList();
+    // Every order falls back to surname, then the rest of the name, then the ID,
+    // so it is stable.
+    private List<Models.Grower> SortGrowers(List<Models.Grower> growers)
+    {
+        var names = StringComparer.CurrentCultureIgnoreCase;
+        var rows = growers.Select(g =>
+        {
+            var parts = NameParts(g.GrowerName);
+            return (Grower: g,
+                    Surname: parts.LastOrDefault() ?? string.Empty,
+                    Given: string.Join(' ', parts.SkipLast(1)));
+        });
+
+        var ordered = _sort switch
+        {
+            SortSurnameDesc => rows.OrderByDescending(x => x.Surname, names).ThenByDescending(x => x.Given, names),
+            SortFirstName => rows.OrderBy(x => x.Given, names).ThenBy(x => x.Surname, names),
+            SortVillage => rows.OrderBy(x => GetVillageName(x.Grower.VillageId), names).ThenBy(x => x.Surname, names).ThenBy(x => x.Given, names),
+            SortStatus => rows.OrderBy(x => x.Grower.Status).ThenBy(x => x.Surname, names).ThenBy(x => x.Given, names),
+            // Most recent exits first; growers who have not exited go last.
+            SortExitDate => rows.OrderBy(x => x.Grower.ExitDate == null).ThenByDescending(x => x.Grower.ExitDate).ThenBy(x => x.Surname, names).ThenBy(x => x.Given, names),
+            _ => rows.OrderBy(x => x.Surname, names).ThenBy(x => x.Given, names)
+        };
+
+        return ordered.ThenBy(x => x.Grower.GrowerId).Select(x => x.Grower).ToList();
+    }
+
+    private void ApplySort()
+    {
+        _currentPage = 1;
+        NavigateWithFilters();
+    }
 
     private static string[] NameParts(string name) =>
         System.Text.RegularExpressions.Regex.Replace(name ?? string.Empty, @"\([^)]*\)", " ")
@@ -421,6 +468,7 @@
         if (!string.IsNullOrEmpty(_villageFilter)) parts.Add($"villageId={Uri.EscapeDataString(_villageFilter)}");
         if (!string.IsNullOrEmpty(_cohortFilter)) parts.Add($"cohortId={Uri.EscapeDataString(_cohortFilter)}");
         if (!string.IsNullOrEmpty(_mentorFilter)) parts.Add($"mentorId={Uri.EscapeDataString(_mentorFilter)}");
+        if (!string.IsNullOrEmpty(_sort)) parts.Add($"sort={Uri.EscapeDataString(_sort)}");
         if (includePage && _currentPage > 1) parts.Add($"page={_currentPage}");
         return string.Join("&", parts);
     }
@@ -477,6 +525,17 @@
             GrowerStatus.Inactive => Localizer["Status.Inactive"],
             GrowerStatus.Exited => Localizer["Status.Exited"],
             _ => status.ToString()
+        };
+    }
+
+    private string GetStatusDescription(GrowerStatus status)
+    {
+        return status switch
+        {
+            GrowerStatus.Active => Localizer["Status.Active.Description"],
+            GrowerStatus.Inactive => Localizer["Status.Inactive.Description"],
+            GrowerStatus.Exited => Localizer["Status.Exited.Description"],
+            _ => string.Empty
         };
     }
 

@@ -5,7 +5,8 @@
 @inject ILocalizationCookieService LocalizationCookieService
 @inject NavigationManager NavigationManager
 
-@if (PageState.Site.Languages.Count() > 1)
+@* The chosen language is saved on the user, so the picker only shows once someone is signed in (#179). *@
+@if (PageState.User != null && PageState.Site.Languages.Count() > 1)
 {
     <div class="app-languages btn-group pe-1" role="group">
         <button id="btnCultures" type="button" class="btn @ButtonClass dropdown-toggle" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false">

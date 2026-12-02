@@ -102,4 +102,34 @@
   <data name="Action.GardenMap" xml:space="preserve">
     <value>Garden map</value>
   </data>
+  <data name="Status.Active.Description" xml:space="preserve">
+    <value>Taking part in the programme now.</value>
+  </data>
+  <data name="Status.Inactive.Description" xml:space="preserve">
+    <value>Paused for now, for example through illness or travel, but still in the programme.</value>
+  </data>
+  <data name="Status.Exited.Description" xml:space="preserve">
+    <value>Has left the programme for good.</value>
+  </data>
+  <data name="Sort.Label" xml:space="preserve">
+    <value>Sort by</value>
+  </data>
+  <data name="Sort.Surname" xml:space="preserve">
+    <value>Surname (A to Z)</value>
+  </data>
+  <data name="Sort.SurnameDesc" xml:space="preserve">
+    <value>Surname (Z to A)</value>
+  </data>
+  <data name="Sort.FirstName" xml:space="preserve">
+    <value>First name</value>
+  </data>
+  <data name="Sort.Village" xml:space="preserve">
+    <value>Village</value>
+  </data>
+  <data name="Sort.Status" xml:space="preserve">
+    <value>Status</value>
+  </data>
+  <data name="Sort.ExitDate" xml:space="preserve">
+    <value>Exit date (most recent first)</value>
+  </data>
 </root>

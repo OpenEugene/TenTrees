@@ -19,7 +19,7 @@ On first open, the app matches the device language: a device set to `ts-ZA` disp
 
 ## Manual switching
 
-A language picker lets the user switch at any time. Selecting Xitsonga immediately renders all form labels and button text in Xitsonga. The switch is instant on the current screen — e.g. viewing the Enrollment Form and switching to `ts-ZA` updates all visible text, changes the form title from "Enrollment" to "Ngheniso", and leaves no English visible.
+Once signed in, a language picker lets the user switch at any time. The picker is hidden before sign-in, because the chosen language is saved on the user's account; a visitor who is not signed in sees the device language. Selecting Xitsonga immediately renders all form labels and button text in Xitsonga. The switch is instant on the current screen — e.g. viewing the Enrollment Form and switching to `ts-ZA` updates all visible text, changes the form title from "Enrollment" to "Ngheniso", and leaves no English visible.
 
 ## Persistence
 

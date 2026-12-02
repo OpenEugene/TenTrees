@@ -12,7 +12,7 @@ Administrators manage grower status across Active, Inactive, and Exited states t
 
 ## Status badges
 
-Grower lists colour-code status: **Active** = green, **Inactive** = yellow, **Exited** = grey.
+Grower lists colour-code status: **Active** = green, **Inactive** = yellow, **Exited** = grey. Each badge carries a short explanation of what the status means, so nobody has to guess: on the grower list it appears when you hover over the badge, and on the grower page and status page it is shown beside the badge.
 
 ## Active / Inactive toggle
 

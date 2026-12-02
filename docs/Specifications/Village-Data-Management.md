@@ -22,6 +22,8 @@ Cohorts are village-scoped groupings of growers. When an authorized user selects
 
 The grower list is sorted by surname, A to Z, after any filters are applied. A grower's name is kept as a single field, so the last word of the name is treated as the surname, and growers with the same surname are ordered by the rest of the name. A nickname in brackets, such as "(Xoni)", is ignored. Names that hold extra words after the surname, such as a crèche name, sort by that last word, so entering names as first names followed by surname keeps the order right.
 
+**Sort by** above the list changes the order: surname Z to A, first name, village, status (Active, then Inactive, then Exited), or exit date with the most recent exits first and growers who have not exited last. Each of these falls back to surname order. The choice is kept in the page address with the filters, so it survives a refresh and returning from a grower's record.
+
 ## Related pages
 
 - [Mentor Management](/Specifications/Mentor-Management) — village assignment of mentors.
