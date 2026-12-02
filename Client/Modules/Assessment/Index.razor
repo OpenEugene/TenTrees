@@ -2,6 +2,7 @@
 @using OpenEug.TenTrees.Module.Grower.Services
 @using OpenEug.TenTrees.Module.Village.Services
 @using OpenEug.TenTrees.Module.Cohort.Services
+@using OpenEug.TenTrees.Module.Enrollment.Services
 @using OpenEug.TenTrees.Models
 @page "/Assessment"
 
@@ -11,6 +12,7 @@
 @inject IGrowerService GrowerService
 @inject IVillageService VillageService
 @inject ICohortService CohortService
+@inject IEnrollmentService EnrollmentService
 @inject NavigationManager NavigationManager
 @inject IStringLocalizer<Index> Localizer
 
@@ -51,7 +53,7 @@
                 <option value="">@Localizer["Filter.All"]</option>
                 @foreach (var m in _mentorOptions)
                 {
-                    <option value="@m">@m</option>
+                    <option value="@m">@MentorName(m)</option>
                 }
             </select>
         </div>
@@ -131,6 +133,22 @@
     private string _selectedGrowerId = "";
     private string _savedMessage;
 
+    // Growers store only the mentor's username, so the filter looks up display names (#191).
+    private Dictionary<string, string> _mentorNames = new(StringComparer.OrdinalIgnoreCase);
+
+    private async Task LoadMentorNamesAsync()
+    {
+        if (_mentorNames.Count > 0) return;
+        var users = await EnrollmentService.GetSiteUsersAsync() ?? new();
+        _mentorNames = users
+            .Where(u => !string.IsNullOrWhiteSpace(u.Username) && !string.IsNullOrWhiteSpace(u.DisplayName))
+            .GroupBy(u => u.Username, StringComparer.OrdinalIgnoreCase)
+            .ToDictionary(g => g.Key, g => g.First().DisplayName, StringComparer.OrdinalIgnoreCase);
+    }
+
+    private string MentorName(string username) =>
+        _mentorNames.TryGetValue(username, out var name) ? name : username;
+
     // A toast raised while the page first loads leaves the page blank, so it waits for the first render.
     protected override void OnAfterRender(bool firstRender)
     {
@@ -148,6 +166,7 @@
     {
         try
         {
+            await LoadMentorNamesAsync();
             _villages = await VillageService.GetActiveVillagesAsync()
                         ?? new List<Models.Village>();
 
@@ -269,7 +288,7 @@
         // When no cohort is selected, derive from grower assignments
         if (_cohortMentorUsernames?.Count > 0)
         {
-            _mentorOptions = _cohortMentorUsernames.OrderBy(m => m).ToList();
+            _mentorOptions = _cohortMentorUsernames.OrderBy(MentorName, StringComparer.CurrentCultureIgnoreCase).ToList();
         }
         else
         {
@@ -277,7 +296,7 @@
                 .Where(g => !string.IsNullOrEmpty(g.MentorUsername))
                 .Select(g => g.MentorUsername)
                 .Distinct()
-                .OrderBy(m => m)
+                .OrderBy(MentorName, StringComparer.CurrentCultureIgnoreCase)
                 .ToList();
         }
 
