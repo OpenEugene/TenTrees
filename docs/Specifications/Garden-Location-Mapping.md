@@ -23,9 +23,13 @@ On a saved grower record, a mentor at the garden taps **Capture location**. The 
 
 Capturing the location again replaces the current pin when the first reading was wrong or needs updating. If permission is denied, the device cannot provide a location, or the request times out, the page explains what happened and leaves the existing location unchanged.
 
-## Manual GPS entry by staff
+## Placing or adjusting a pin on the map
 
-Centre staff can open a mapping record that has no GPS coordinates and enter latitude and longitude manually (e.g. `-24.5271`, `31.1367`) to update the location.
+On a saved grower record, open **Garden Location**. The map centers on the saved pin and displays a circle when a GPS reading reported accuracy. If there is no saved pin, the map opens in the project area.
+
+Once the background map loads, select **Place or adjust pin**, then tap the map or drag the tree marker. You can also pan the map and use **Place pin at map center**. If the background map is unavailable, you can still use **Capture location**. The pin saves immediately if the grower form has no unsaved edits. If you have unsaved edits, select **Save** to save the pin and the edits together, or **Cancel** to discard them.
+
+**How it was set** identifies a GPS capture, a GPS capture adjusted on the map, or a pin placed by hand. A pin moved or placed by hand has no reported GPS accuracy at its new position. Select **Capture location** again to record a fresh GPS reading.
 
 ## Linking to an existing enrollment
 

@@ -11,6 +11,7 @@ namespace OpenEug.TenTrees.Module.Grower.Services
         Task<List<Models.Grower>> GetAllGrowersAsync(int? villageId = null);
         Task<GardenMapData> GetGardenMapAsync(int moduleId, int? villageId = null, int? cohortId = null,
             int page = 1, int pageSize = GardenMapData.DefaultPageSize);
+        Task<GardenMapTiles> GetGardenMapTilesAsync(int moduleId);
         Task<Models.Grower> ToggleActiveStatusAsync(int growerId, int moduleId);
         Task<Models.Grower> RecordProgramExitAsync(int growerId, ProgramExitRequest request, int moduleId);
         Task<Models.Grower> CaptureGardenLocationAsync(int growerId, GardenLocationCaptureRequest request, int moduleId);

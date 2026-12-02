@@ -7,7 +7,6 @@
 
 @namespace OpenEug.TenTrees.Module.Grower
 @inherits ModuleBase
-@implements IAsyncDisposable
 @inject IGrowerService GrowerService
 @inject ICohortService CohortService
 @inject IVillageService VillageService
@@ -93,14 +92,10 @@ else
         </div>
     </div>
 
-    <div hidden="@(_loading || _mapError || _data?.Pins.Count is not > 0)">
-        <p role="status" @ref="_tileStatus"></p>
-        <div @ref="_mapElement" role="region" aria-label="@Localizer["Title"]"
-             class="garden-map border rounded"></div>
-    </div>
-    @if (_mapError)
+    @if (_scriptsReady && !_loading && _data?.Pins.Count > 0)
     {
-        <p role="status">@Localizer["MapUnavailable"]</p>
+        <GardenMapCanvas @ref="_map" Pins="_data.Pins" Tiles="@(new(_data.TileUrl, _data.TileAttribution))"
+                         GrowerUrl="GrowerUrl" AvailabilityChanged="UpdateMapAvailability" />
     }
 
     @if (!_loading && _data?.Pins.Count > 0)
@@ -114,7 +109,7 @@ else
                         <th scope="col">@Localizer["CapturedOn"]</th>
                         <th scope="col">@Localizer["CapturedBy"]</th>
                         <th scope="col">@Localizer["AccuracyHeading"]</th>
-                        @if (!_mapError)
+                        @if (_mapAvailable)
                         {
                             <th scope="col"><span class="visually-hidden">@Localizer["ShowOnMap"]</span></th>
                         }
@@ -139,7 +134,7 @@ else
                             <td class="text-nowrap">@(pin.AccuracyMeters is decimal metres
                                 ? string.Format(Localizer["AccuracyValue"], metres.ToString("0.#", CultureInfo.CurrentCulture))
                                 : Localizer["NotRecorded"].Value)</td>
-                            @if (!_mapError)
+                            @if (_mapAvailable)
                             {
                                 <td>
                                     <button type="button" class="btn btn-sm btn-outline-primary garden-map-row-button"
@@ -167,12 +162,10 @@ else
     private int _pageSize = GardenMapData.DefaultPageSize;
     private bool _loading = true;
     private bool _loadError;
-    private bool _mapError;
-    private bool _renderMap;
+    private bool _mapAvailable;
+    private bool _scriptsReady;
     private bool _initialized;
-    private Task _loadScripts = Task.CompletedTask;
-    private ElementReference _mapElement;
-    private ElementReference _tileStatus;
+    private GardenMapCanvas? _map;
 
     protected override async Task OnParametersSetAsync()
     {
@@ -240,7 +233,7 @@ else
     {
         _loading = true;
         _loadError = false;
-        _mapError = false;
+        _mapAvailable = false;
         try
         {
             _data = await GrowerService.GetGardenMapAsync(ModuleState.ModuleId, _villageId, _cohortId, _page, _pageSize);
@@ -257,49 +250,20 @@ else
         finally
         {
             _loading = false;
-            _renderMap = true;
         }
     }
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
-        if (firstRender)
-            _loadScripts = base.OnAfterRenderAsync(firstRender);
-
-        if (!_renderMap)
+        if (!firstRender)
             return;
 
-        _renderMap = false;
-        try
-        {
-            await _loadScripts;
-
-            if (_data?.Pins.Count is not > 0)
-            {
-                await JSRuntime.InvokeVoidAsync("OpenEug.TenTrees.Grower.removeGardenMap", _mapElement);
-                return;
-            }
-
-            var pins = _data.Pins.Select(pin => new
-            {
-                pin.GrowerId, pin.GrowerName, pin.Latitude, pin.Longitude, pin.AccuracyMeters,
-                Url = GrowerUrl(pin.GrowerId)
-            }).ToArray();
-            await JSRuntime.InvokeVoidAsync("OpenEug.TenTrees.Grower.showGardenMap", _mapElement, _tileStatus, pins,
-                _data.TileUrl, _data.TileAttribution, Localizer["OpenRecord"].Value,
-                Localizer["TilesUnavailable"].Value, Localizer["Accuracy"].Value,
-                Localizer["ZoomIn"].Value, Localizer["ZoomOut"].Value,
-                new { FullScreen = Localizer["FullScreen"].Value, ExitFullScreen = Localizer["ExitFullScreen"].Value });
-        }
-        catch (JSException)
-        {
-            if (_data?.Pins.Count > 0)
-            {
-                _mapError = true;
-                StateHasChanged();
-            }
-        }
+        await base.OnAfterRenderAsync(firstRender);
+        _scriptsReady = true;
+        StateHasChanged();
     }
+
+    private void UpdateMapAvailability(bool available) => _mapAvailable = available;
 
     private string GrowerUrl(int growerId) =>
         EditUrl("Edit", $"id={growerId}&returnurl={Uri.EscapeDataString(EditUrl("GardenMap"))}");
@@ -308,7 +272,8 @@ else
     {
         try
         {
-            await JSRuntime.InvokeVoidAsync("OpenEug.TenTrees.Grower.focusGardenPin", _mapElement, growerId);
+            if (_map != null)
+                await _map.FocusPinAsync(growerId);
         }
         catch (JSException ex)
         {
@@ -316,15 +281,4 @@ else
         }
     }
 
-    public async ValueTask DisposeAsync()
-    {
-        try
-        {
-            await JSRuntime.InvokeVoidAsync("OpenEug.TenTrees.Grower.removeGardenMap", _mapElement);
-        }
-        catch (JSException)
-        {
-            // The map may already be gone during navigation.
-        }
-    }
 }

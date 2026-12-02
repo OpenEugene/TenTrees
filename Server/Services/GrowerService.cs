@@ -73,11 +73,17 @@ namespace OpenEug.TenTrees.Module.Grower.Services
                 return Task.FromResult<GardenMapData>(null);
 
             var result = _growerRepository.GetGardenMapPins(villageId, cohortId, mentorUsername, page, pageSize);
-            var tileUrl = _configuration["GardenMap:TileUrl"] ?? "https://tile.openstreetmap.org/{z}/{x}/{y}.png";
-            var tileAttribution = _configuration["GardenMap:TileAttribution"] ?? "© OpenStreetMap contributors";
-            return Task.FromResult(new GardenMapData(result.Pins, tileUrl, tileAttribution, result.Page,
+            var tiles = ReadGardenMapTiles();
+            return Task.FromResult(new GardenMapData(result.Pins, tiles.TileUrl, tiles.Attribution, result.Page,
                 result.PageCount, result.TotalCount));
         }
+
+        public Task<GardenMapTiles> GetGardenMapTilesAsync(int moduleId) =>
+            Task.FromResult(ReadGardenMapTiles());
+
+        private GardenMapTiles ReadGardenMapTiles() => new(
+            _configuration["GardenMap:TileUrl"] ?? "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
+            _configuration["GardenMap:TileAttribution"] ?? "© OpenStreetMap contributors");
 
         public Task<Models.Grower> ToggleActiveStatusAsync(int growerId, int moduleId)
         {
@@ -171,13 +177,7 @@ namespace OpenEug.TenTrees.Module.Grower.Services
 
             ApplyGardenLocation(grower, request, capturedBy);
 
-            var updated = _growerRepository.UpdateGardenLocation(
-                growerId,
-                grower.GardenLatitude.Value,
-                grower.GardenLongitude.Value,
-                grower.GardenLocationAccuracyMeters,
-                grower.GardenLocationCapturedOn.Value,
-                capturedBy);
+            var updated = _growerRepository.UpdateGardenLocation(grower);
 
             _logger.Log(LogLevel.Information, this, LogFunction.Update, "Garden Location Captured {GrowerId} by {Username}", growerId, capturedBy);
             return Task.FromResult(updated);
@@ -228,6 +228,7 @@ namespace OpenEug.TenTrees.Module.Grower.Services
             grower.GardenLocationAccuracyMeters = null;
             grower.GardenLocationCapturedOn = null;
             grower.GardenLocationCapturedBy = null;
+            grower.GardenLocationSource = null;
             grower = _growerRepository.AddGrower(grower);
             _logger.Log(LogLevel.Information, this, LogFunction.Create, "Grower Added {Grower}", grower);
             return Task.FromResult(grower);
@@ -304,6 +305,7 @@ namespace OpenEug.TenTrees.Module.Grower.Services
             grower.GardenLocationAccuracyMeters = location.AccuracyMeters is decimal accuracy ? decimal.Round(accuracy, 2) : null;
             grower.GardenLocationCapturedOn = DateTimeOffset.UtcNow;
             grower.GardenLocationCapturedBy = capturedBy;
+            grower.GardenLocationSource = location.Source;
         }
 
         private bool IsMentor()

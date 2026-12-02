@@ -46,6 +46,15 @@ namespace OpenEug.TenTrees.Models
         public DateTimeOffset? GardenLocationCapturedOn { get; set; }
 
         public string? GardenLocationCapturedBy { get; set; }
+
+        public GardenLocationSource? GardenLocationSource { get; set; }
+    }
+
+    public enum GardenLocationSource
+    {
+        Gps = 0,
+        GpsAdjusted = 1,
+        Manual = 2
     }
 
     public enum GrowerStatus

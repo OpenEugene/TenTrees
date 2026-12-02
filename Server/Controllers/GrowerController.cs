@@ -106,6 +106,24 @@ namespace OpenEug.TenTrees.Module.Grower.Controllers
             }
         }
 
+        [HttpGet("garden-map/tiles")]
+        [Authorize(Policy = PolicyNames.ViewModule)]
+        public async Task<ActionResult<GardenMapTiles>> GetGardenMapTiles(int moduleId)
+        {
+            try
+            {
+                if (!IsAuthorizedEntityId(EntityNames.Module, moduleId))
+                    return StatusCode(StatusCodes.Status403Forbidden);
+
+                return Ok(await _growerService.GetGardenMapTilesAsync(moduleId));
+            }
+            catch (Exception ex)
+            {
+                _logger.Log(LogLevel.Error, this, LogFunction.Read, "Grower Garden Map Tiles Failed {ModuleId} {Error}", moduleId, ex.ToString());
+                return StatusCode(StatusCodes.Status500InternalServerError);
+            }
+        }
+
         [HttpPost("toggle-status")]
         [Authorize]
         public async Task<ActionResult<Models.Grower>> ToggleStatus([FromBody] StatusToggleRequest request, int moduleId)
