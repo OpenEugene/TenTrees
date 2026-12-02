@@ -129,6 +129,18 @@
     private string _selectedCohortId = "";
     private string _selectedMentor = "";
     private string _selectedGrowerId = "";
+    private string _savedMessage;
+
+    // A toast raised while the page first loads leaves the page blank, so it waits for the first render.
+    protected override void OnAfterRender(bool firstRender)
+    {
+        if (_savedMessage != null)
+        {
+            var key = _savedMessage;
+            _savedMessage = null;
+            AddModuleMessage(Localizer[key], MessageType.Success, MessageStyle.Toast);
+        }
+    }
     private const int _pageSize = 20;
     private const string AllValue = "all";
 
@@ -177,6 +189,10 @@
 
             await LoadGrowersForFilters();
             await LoadAssessments();
+
+            // Set by the edit page after a save, which navigates here with a full reload (#187).
+            var saved = PageState.QueryString.GetValueOrDefault("saved", "");
+            _savedMessage = saved == "added" ? "Message.Added" : saved == "updated" ? "Message.Updated" : null;
         }
         catch (Exception ex)
         {

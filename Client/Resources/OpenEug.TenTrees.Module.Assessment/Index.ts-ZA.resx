@@ -84,4 +84,10 @@
   <data name="Label.NotApplicable" xml:space="preserve">
     <value>N/A</value>
   </data>
+  <data name="Message.Added" xml:space="preserve">
+    <value>Xikambelo xa wena xi hlayisiwile.</value>
+  </data>
+  <data name="Message.Updated" xml:space="preserve">
+    <value>Xikambelo xi hundzuriwile hi ndlela leyi humeleleke.</value>
+  </data>
 </root>

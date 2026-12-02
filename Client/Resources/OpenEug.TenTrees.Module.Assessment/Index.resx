@@ -84,4 +84,10 @@
   <data name="Message.DeleteError" xml:space="preserve">
     <value>Error deleting assessment.</value>
   </data>
+  <data name="Message.Added" xml:space="preserve">
+    <value>Your assessment has been saved.</value>
+  </data>
+  <data name="Message.Updated" xml:space="preserve">
+    <value>Assessment updated successfully.</value>
+  </data>
 </root>

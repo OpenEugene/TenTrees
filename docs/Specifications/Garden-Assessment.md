@@ -53,7 +53,7 @@ Free-text narrative notes (e.g. "Grower has started a new compost heap near the 
 
 - **Save Draft** works without connectivity: the draft is stored locally on the device with a "Draft saved" confirmation.
 - When connected to Wi-Fi at the Centre, opening the draft and tapping **Submit** uploads it to the central database ("Assessment submitted").
-- Successful submission always shows a confirmation ("Your assessment has been saved").
+- Successful submission always shows a confirmation ("Your assessment has been saved"); changing a saved assessment confirms with "Assessment updated successfully".
 
 ## Assessment date proximity warning
 
@@ -89,6 +89,7 @@ The assessment list is narrowed with four filters that cascade: **Village → Co
 - The Mentor filter lists the mentors assigned to the selected cohort. When a cohort has no mentors assigned to it directly — as with the Orpen Gate cohorts — it lists the mentors of the growers in that cohort instead, so any village whose growers have mentors can be filtered by mentor.
 - Choosing **All** in any filter stays selected and shows every assessment that matches the other filters; nothing is picked automatically in its place. **Clear Filters** sets every filter to All.
 - The filters are kept in the page address, so a filtered list survives a refresh, can be bookmarked or shared, and is restored after adding an assessment.
+- After saving an assessment opened from the list, the list returns filtered to that grower's village and to the grower, with all cohorts, so the saved assessment is in view, and a short confirmation pops up. An assessment opened from elsewhere, such as a grower's record, returns there instead.
 
 ## Related pages
 
