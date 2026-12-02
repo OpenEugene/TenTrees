@@ -102,4 +102,34 @@
   <data name="Action.GardenMap" xml:space="preserve">
     <value>Mepe wa swirhapa</value>
   </data>
+  <data name="Status.Active.Description" xml:space="preserve">
+    <value>U le ndzeni ka nongonoko sweswi.</value>
+  </data>
+  <data name="Status.Inactive.Description" xml:space="preserve">
+    <value>U yimisile nkarhinyana, hi xikombiso hikwalaho ka vuvabyi kumbe riendzo, kambe wa ha ri eka nongonoko.</value>
+  </data>
+  <data name="Status.Exited.Description" xml:space="preserve">
+    <value>U humile eka nongonoko hi laha ku heleleke.</value>
+  </data>
+  <data name="Sort.Label" xml:space="preserve">
+    <value>Hlela hi</value>
+  </data>
+  <data name="Sort.Surname" xml:space="preserve">
+    <value>Xivongo (A ku ya eka Z)</value>
+  </data>
+  <data name="Sort.SurnameDesc" xml:space="preserve">
+    <value>Xivongo (Z ku ya eka A)</value>
+  </data>
+  <data name="Sort.FirstName" xml:space="preserve">
+    <value>Vito ro sungula</value>
+  </data>
+  <data name="Sort.Village" xml:space="preserve">
+    <value>Rixaka</value>
+  </data>
+  <data name="Sort.Status" xml:space="preserve">
+    <value>Xiyimo</value>
+  </data>
+  <data name="Sort.ExitDate" xml:space="preserve">
+    <value>Siku ro Huma (ra sweswinyana ku sungula)</value>
+  </data>
 </root>

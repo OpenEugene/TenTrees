@@ -313,4 +313,13 @@
   <data name="Action.PlaceAtMapCenter" xml:space="preserve"><value>Veka mfungho exivindzini xa mepe</value></data>
   <data name="Message.PinPlacementHelp" xml:space="preserve"><value>Khumba mepe, koka mfungho, kumbe fambisa mepe u veka mfungho exivindzini.</value></data>
   <data name="Message.LocationSaved" xml:space="preserve"><value>Ndhawu ya xirhapa yi hlayisiwile.</value></data>
+  <data name="Status.Active.Description" xml:space="preserve">
+    <value>U le ndzeni ka nongonoko sweswi.</value>
+  </data>
+  <data name="Status.Inactive.Description" xml:space="preserve">
+    <value>U yimisile nkarhinyana, hi xikombiso hikwalaho ka vuvabyi kumbe riendzo, kambe wa ha ri eka nongonoko.</value>
+  </data>
+  <data name="Status.Exited.Description" xml:space="preserve">
+    <value>U humile eka nongonoko hi laha ku heleleke.</value>
+  </data>
 </root>

@@ -204,4 +204,13 @@
   <data name="Message.RemoveCohortError" xml:space="preserve">
     <value>Unable to remove cohort.</value>
   </data>
+  <data name="Status.Active.Description" xml:space="preserve">
+    <value>Taking part in the programme now.</value>
+  </data>
+  <data name="Status.Inactive.Description" xml:space="preserve">
+    <value>Paused for now, for example through illness or travel, but still in the programme.</value>
+  </data>
+  <data name="Status.Exited.Description" xml:space="preserve">
+    <value>Has left the programme for good.</value>
+  </data>
 </root>

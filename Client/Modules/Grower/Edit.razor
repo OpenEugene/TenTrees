@@ -32,6 +32,7 @@ else
                 {
                     <div class="d-flex align-items-center gap-2 flex-wrap">
                         <span class="badge @GetStatusBadgeClass(_grower.Status)">@GetStatusText(_grower.Status)</span>
+                        <small class="text-muted">@GetStatusDescription(_grower.Status)</small>
                         @if (UserSecurity.IsAuthorized(PageState.User, AppRoleNames.TenTreesAdmin))
                         {
                             @if (_grower.Status == GrowerStatus.Active)
@@ -1044,5 +1045,13 @@ else
         GrowerStatus.Inactive => Localizer["Status.Inactive"],
         GrowerStatus.Exited => Localizer["Status.Exited"],
         _ => status.ToString()
+    };
+
+    private string GetStatusDescription(GrowerStatus status) => status switch
+    {
+        GrowerStatus.Active => Localizer["Status.Active.Description"],
+        GrowerStatus.Inactive => Localizer["Status.Inactive.Description"],
+        GrowerStatus.Exited => Localizer["Status.Exited.Description"],
+        _ => string.Empty
     };
 }

@@ -313,4 +313,13 @@
   <data name="Action.PlaceAtMapCenter" xml:space="preserve"><value>Place pin at map center</value></data>
   <data name="Message.PinPlacementHelp" xml:space="preserve"><value>Tap the map, drag the pin, or pan the map and place the pin at its center.</value></data>
   <data name="Message.LocationSaved" xml:space="preserve"><value>Garden location saved.</value></data>
+  <data name="Status.Active.Description" xml:space="preserve">
+    <value>Taking part in the programme now.</value>
+  </data>
+  <data name="Status.Inactive.Description" xml:space="preserve">
+    <value>Paused for now, for example through illness or travel, but still in the programme.</value>
+  </data>
+  <data name="Status.Exited.Description" xml:space="preserve">
+    <value>Has left the programme for good.</value>
+  </data>
 </root>
