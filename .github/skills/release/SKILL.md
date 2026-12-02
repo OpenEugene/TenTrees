@@ -8,7 +8,7 @@ description: |
   release branch", "cut a release", "we deployed", "tag the release", or asks
   what is in the next release.
 author: Skiller
-version: 1.1.0
+version: 1.2.0
 date: 2026-12-02
 ---
 
@@ -37,7 +37,20 @@ phase 2 until the user says the deploy is done.
    `git tag --list "v*" --sort=-v:refname | head -1`. Fetch first so tags and
    main are current.
 
-2. **Find the modules that changed** since that tag. A module changed when any
+2. **Check open PRs into main** before anything else:
+
+   ```bash
+   gh pr list --base main --state open --json number,title,author,updatedAt,mergeable,isDraft
+   ```
+
+   List each one for the user with its age, whether it conflicts with main,
+   and whether it is a draft, then ask which, if any, belong in this release.
+   Stop until they answer. A PR they want included must be reviewed and merged
+   into main first; the release then starts again from step 1. A PR they leave
+   out stays open and is not mentioned again in this release. If there are no
+   open PRs, say so and carry on.
+
+3. **Find the modules that changed** since that tag. A module changed when any
    of its files changed: `Client/Modules/<Module>/`,
    `Client/Resources/OpenEug.TenTrees.Module.<Module>/`,
    `Server/wwwroot/Modules/OpenEug.TenTrees.Module.<Module>/`, or its
@@ -51,7 +64,7 @@ phase 2 until the user says the deploy is done.
    git log --oneline <last-tag>..origin/main -- Client/Modules/<Module>/ModuleInfo.cs
    ```
 
-3. **Work out the release version.** Every bumped module jumps ahead of the
+4. **Work out the release version.** Every bumped module jumps ahead of the
    highest version of *any* module, and all bumped modules in one release get
    the same version. Start from the highest `Version` across all
    `ModuleInfo.cs` files on main, before any bump:
@@ -68,7 +81,7 @@ phase 2 until the user says the deploy is done.
    A version a feature PR set on its own module since the last tag does not
    count as the release version; it is replaced by the release version.
 
-4. **Bump each changed module** in `Client/Modules/<Module>/ModuleInfo.cs`:
+5. **Bump each changed module** in `Client/Modules/<Module>/ModuleInfo.cs`:
    - Set `Version` to the release version, even if the module was far behind
      (Village `2.3.0` → `2.12.0`).
    - Append the release version to the end of `ReleaseVersions`, after any
@@ -80,7 +93,7 @@ phase 2 until the user says the deploy is done.
    `v<release version>`. Because the release version is always above every
    existing module version, the name is always new.
 
-5. **Create the branch from main**, commit only the `ModuleInfo.cs` changes,
+6. **Create the branch from main**, commit only the `ModuleInfo.cs` changes,
    push it, and open a PR into main. The PR body lists each module, old →
    new version and the PRs it carries, plus any post-deploy steps.
 
@@ -93,7 +106,7 @@ phase 2 until the user says the deploy is done.
    gh pr create --base main --head release/v<highest> --title "Release v<highest>" --body "..."
    ```
 
-6. **Hand over.** Tell the user the branch is ready to deploy from, and list
+7. **Hand over.** Tell the user the branch is ready to deploy from, and list
    any schema changes in `Sql/` since the last tag so they can sync the
    database first. Do not merge the PR yet.
 
@@ -149,3 +162,4 @@ deploy main is tagged `v2.12.0`.
 ## Activation History
 - 2026-12-02: Created while cutting the Grower 2.11.0 / Assessment 2.11.2 release.
 - 2026-12-02: Bump rule changed: all bumped modules share one release version above the highest version of any module.
+- 2026-12-02: Added the open-PR check before cutting a release (stale PRs #163 and #164 went unmentioned in v2.12.0).
