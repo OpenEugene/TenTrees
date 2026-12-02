@@ -2,13 +2,13 @@
 name: release
 description: |
   Cut a 10 Trees release: bump the versions of the Oqtane modules that changed,
-  create a release branch named after the highest module version
-  (release/v9.9.9), deploy manually from that branch, then merge it into main
+  create a release branch named after the new release version
+  (release/v9.9.9) where every bumped module jumps ahead of the highest version of any module, deploy manually from that branch, then merge it into main
   and tag main v9.9.9. Use when the user says "roll the version", "make a
   release branch", "cut a release", "we deployed", "tag the release", or asks
   what is in the next release.
 author: Skiller
-version: 1.0.0
+version: 1.1.0
 date: 2026-12-02
 ---
 
@@ -51,27 +51,34 @@ phase 2 until the user says the deploy is done.
    git log --oneline <last-tag>..origin/main -- Client/Modules/<Module>/ModuleInfo.cs
    ```
 
-3. **Bump each changed module once** in `Client/Modules/<Module>/ModuleInfo.cs`:
-   - New feature or behavior: minor (`2.10.0` → `2.11.0`).
-   - Fix or display-only change: patch (`2.11.1` → `2.11.2`).
-   - If a PR already bumped it since the last tag, leave it unless more
-     changes landed after that bump.
-   - Append the new version to the end of `ReleaseVersions`. Never remove or
-     reorder existing entries; Oqtane runs upgrades by that list.
-   - Do not bump modules that did not change.
-
-4. **Name the release** after the highest `Version` across all
-   `ModuleInfo.cs` files after the bump, in `v9.9.9` form:
+3. **Work out the release version.** Every bumped module jumps ahead of the
+   highest version of *any* module, and all bumped modules in one release get
+   the same version. Start from the highest `Version` across all
+   `ModuleInfo.cs` files on main, before any bump:
 
    ```bash
    grep -ho 'Version = "[0-9.]*"' Client/Modules/*/ModuleInfo.cs \
      | grep -o '[0-9][0-9.]*' | sort -V | tail -1
    ```
 
-   The release branch is `release/v<highest>` and the tag will be
-   `v<highest>`. If that tag or branch already exists (the bumped modules are
-   all below the highest version), stop and ask the user how to name it. Do
-   not invent a suffix.
+   - Any changed module has a new feature or behavior: bump the minor of that
+     highest version (`2.11.1` → `2.12.0`).
+   - Only fixes or display-only changes: bump the patch (`2.11.1` → `2.11.2`).
+
+   A version a feature PR set on its own module since the last tag does not
+   count as the release version; it is replaced by the release version.
+
+4. **Bump each changed module** in `Client/Modules/<Module>/ModuleInfo.cs`:
+   - Set `Version` to the release version, even if the module was far behind
+     (Village `2.3.0` → `2.12.0`).
+   - Append the release version to the end of `ReleaseVersions`, after any
+     versions a PR already added. Never remove or reorder existing entries;
+     Oqtane runs upgrades by that list.
+   - Do not bump modules that did not change.
+
+   The release branch is `release/v<release version>` and the tag will be
+   `v<release version>`. Because the release version is always above every
+   existing module version, the name is always new.
 
 5. **Create the branch from main**, commit only the `ModuleInfo.cs` changes,
    push it, and open a PR into main. The PR body lists each module, old →
@@ -123,10 +130,11 @@ Only when the user confirms the deploy is done:
 
 ## Example
 
-Release on 2026-12-02: Grower changed in #196, #200, #201 and #208; Assessment
-changed in #196. Grower 2.10.0 → 2.11.0 (features), Assessment 2.11.1 → 2.11.2
-(display fix). Highest version across all modules is 2.11.2, so the branch is
-`release/v2.11.2`, PR #209, and after the deploy main is tagged `v2.11.2`.
+Grower changed in #196, #200, #201 and #208 (features); Assessment changed in
+#196 (display fix). The highest version on main is Assessment 2.11.1. The
+release has features, so the release version is 2.12.0: Grower 2.10.0 → 2.12.0
+and Assessment 2.11.1 → 2.12.0. The branch is `release/v2.12.0`, and after the
+deploy main is tagged `v2.12.0`.
 
 ## Notes
 
@@ -140,3 +148,4 @@ changed in #196. Grower 2.10.0 → 2.11.0 (features), Assessment 2.11.1 → 2.11
 
 ## Activation History
 - 2026-12-02: Created while cutting the Grower 2.11.0 / Assessment 2.11.2 release.
+- 2026-12-02: Bump rule changed: all bumped modules share one release version above the highest version of any module.
