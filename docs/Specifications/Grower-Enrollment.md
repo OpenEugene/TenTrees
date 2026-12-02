@@ -12,6 +12,8 @@ Each row in the list carries two badges: an **Enrollment Status** badge (Pending
 
 The list can be filtered by enrollment status (e.g. choosing "Pending" shows only pending enrollments, then choosing "Approved" shows only approved ones) and — for admins — by village (e.g. choosing "Orpen Gate Village" shows only that village's enrollments). It can also be filtered by cohort and by mentor. The village, cohort and mentor filters cascade: choosing a village lists only its cohorts and mentors, and choosing a cohort lists only its mentors — those assigned to the cohort, or, when it has none assigned directly, the mentors of the enrollments in that cohort. A **Clear Filters** button resets every filter and restores the full list. The filters are kept in the page address, so a filtered list survives a refresh and can be bookmarked or shared.
 
+On a tablet held upright the list fits the screen without scrolling sideways: the mentor and village appear beneath the grower's name, and the grower status and photo consent badges stack beside the enrollment status instead of taking their own columns.
+
 ## Creating an enrollment
 
 A new enrollment captures, in order:
