@@ -125,14 +125,15 @@
                CurrentPage="@_currentPage.ToString()"
                OnPageChange="HandlePageChange">
             <Header>
-                <th style="width: 1px;"><span class="visually-hidden">@Localizer["Edit"]</span></th>
-                <th style="width: 1px;"><span class="visually-hidden">@Localizer["Delete"]</span></th>
+                @* On narrower screens such as a portrait tablet, mentor and village move under the
+                   grower name and the three status badges stack in one column (#168). *@
+                <th style="width: 1px;"><span class="visually-hidden">@Localizer["Edit"] / @Localizer["Delete"]</span></th>
                 <th>@Localizer["Grower"]</th>
-                <th>@Localizer["Mentor"]</th>
-                <th>@Localizer["Village"]</th>
+                <th class="d-none d-lg-table-cell">@Localizer["Mentor"]</th>
+                <th class="d-none d-lg-table-cell">@Localizer["Village"]</th>
                 <th>@Localizer["Status"]</th>
-                <th>@Localizer["Column.GrowerStatus"]</th>
-                <th>@Localizer["Column.PhotoConsent"]</th>
+                <th class="d-none d-lg-table-cell">@Localizer["Column.GrowerStatus"]</th>
+                <th class="d-none d-lg-table-cell">@Localizer["Column.PhotoConsent"]</th>
                 <th>@Localizer["Column.Actions"]</th>
                 <th style="width: 1px;"><span class="visually-hidden">@Localizer["Column.PhotoConsentAction"]</span></th>
             </Header>
@@ -153,22 +154,37 @@
                     }
                 }
 
-                <td class="@rowClass"><ActionLink Action="Edit" Parameters="@($"id={context.EnrollmentId}&returnurl={Uri.EscapeDataString(GetReturnUrl())}")" ResourceKey="Edit" /></td>
-                <td class="@rowClass"><ActionDialog Header="@Localizer["Dialog.DeleteEnrollment.Header"]" Message="@Localizer["Dialog.DeleteEnrollment.Message"]" Action="Delete" Security="SecurityAccessLevel.Edit" Class="btn btn-danger" OnClick="@(async () => await Delete(context))" ResourceKey="Delete" Id="@context.EnrollmentId.ToString()" /></td>
-                <td class="@rowClass">@context.GrowerName</td>
-                <td class="@rowClass">@context.MentorUserName</td>
-                <td class="@rowClass">@(string.IsNullOrEmpty(context.VillageName) ? Localizer["UnknownVillage"] : context.VillageName)</td>
+                <td class="text-nowrap @rowClass"><ActionLink Action="Edit" Parameters="@($"id={context.EnrollmentId}&returnurl={Uri.EscapeDataString(GetReturnUrl())}")" ResourceKey="Edit" />
+                    <ActionDialog Header="@Localizer["Dialog.DeleteEnrollment.Header"]" Message="@Localizer["Dialog.DeleteEnrollment.Message"]" Action="Delete" Security="SecurityAccessLevel.Edit" Class="btn btn-danger" OnClick="@(async () => await Delete(context))" ResourceKey="Delete" Id="@context.EnrollmentId.ToString()" /></td>
+                <td class="@rowClass">
+                    @context.GrowerName
+                    <div class="small text-muted d-lg-none">
+                        @context.MentorUserName
+                        @if (!string.IsNullOrEmpty(context.MentorUserName)) { <span class="mx-1" aria-hidden="true">·</span> }
+                        @(string.IsNullOrEmpty(context.VillageName) ? Localizer["UnknownVillage"] : context.VillageName)
+                    </div>
+                </td>
+                <td class="d-none d-lg-table-cell @rowClass">@context.MentorUserName</td>
+                <td class="d-none d-lg-table-cell @rowClass">@(string.IsNullOrEmpty(context.VillageName) ? Localizer["UnknownVillage"] : context.VillageName)</td>
                 <td class="@rowClass">
                     <span class="badge @GetEnrollmentStatusBadgeClass(context.EnrollmentStatus)">
                         @GetEnrollmentStatusText(context.EnrollmentStatus)
                     </span>
+                    <div class="d-flex flex-column align-items-start gap-1 mt-1 d-lg-none">
+                        <span class="badge @GetGrowerStatusBadgeClass(context.GrowerStatus)">
+                            <span class="visually-hidden">@Localizer["Column.GrowerStatus"]: </span>@GetGrowerStatusText(context.GrowerStatus)
+                        </span>
+                        <span class="badge @GetPhotoConsentBadgeClass(context.PhotoConsentLevel)">
+                            <span class="visually-hidden">@Localizer["Column.PhotoConsent"]: </span>@GetPhotoConsentText(context.PhotoConsentLevel)
+                        </span>
+                    </div>
                 </td>
-                <td class="@rowClass">
+                <td class="d-none d-lg-table-cell @rowClass">
                     <span class="badge @GetGrowerStatusBadgeClass(context.GrowerStatus)">
                         @GetGrowerStatusText(context.GrowerStatus)
                     </span>
                 </td>
-                <td class="@rowClass">
+                <td class="d-none d-lg-table-cell @rowClass">
                     <span class="badge @GetPhotoConsentBadgeClass(context.PhotoConsentLevel)">
                         @GetPhotoConsentText(context.PhotoConsentLevel)
                     </span>

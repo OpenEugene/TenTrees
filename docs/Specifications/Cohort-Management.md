@@ -37,7 +37,7 @@ Admins assign mentors to cohorts. A mentor can be assigned to multiple cohorts a
 
 ## Viewing and filtering
 
-- Cohort management lists all cohorts with status and household counts — for example "Orpen Gate Village 2023" (Completed, 153 households), "Orpen Gate Village 2024" (Active, 57) and "Roebuck 1 2026" (Planned, 55) all appear together regardless of status.
+- Cohort management lists all cohorts with status and household counts — for example "Orpen Gate Village 2023" (Completed, 153 households), "Orpen Gate Village 2024" (Active, 57) and "Roebuck 1 2026" (Planned, 55) all appear together regardless of status. On a tablet held upright the list fits the screen without scrolling sideways: each cohort's village is shown beneath its name instead of in its own column.
 - The grower list can be filtered by cohort, showing only members.
 - A mentor sees growers from all of their assigned cohorts and none from cohorts they aren't assigned to.
 

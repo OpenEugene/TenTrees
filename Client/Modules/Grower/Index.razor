@@ -1,6 +1,7 @@
 @using OpenEug.TenTrees.Module.Grower.Services
 @using OpenEug.TenTrees.Module.Village.Services
 @using OpenEug.TenTrees.Module.Cohort.Services
+@using OpenEug.TenTrees.Module.Enrollment.Services
 @using OpenEug.TenTrees.Models
 @using OpenEug.TenTrees.Shared
 
@@ -9,6 +10,7 @@
 @inject IGrowerService GrowerService
 @inject IVillageService VillageService
 @inject ICohortService CohortService
+@inject IEnrollmentService EnrollmentService
 @inject NavigationManager NavigationManager
 @inject IStringLocalizer<Index> Localizer
 
@@ -58,7 +60,7 @@
                 <option value="">@Localizer["Filter.AllMentors"]</option>
                 @foreach (var mentor in _mentorOptions)
                 {
-                    <option value="@mentor">@mentor</option>
+                    <option value="@mentor">@MentorName(mentor)</option>
                 }
             </select>
         </div>
@@ -192,6 +194,22 @@
     private string _villageFilter = "";
     private string _cohortFilter = "";
     private string _mentorFilter = "";
+
+    // Growers store only the mentor's username, so the filter looks up display names (#191).
+    private Dictionary<string, string> _mentorNames = new(StringComparer.OrdinalIgnoreCase);
+
+    private async Task LoadMentorNamesAsync()
+    {
+        if (_mentorNames.Count > 0) return;
+        var users = await EnrollmentService.GetSiteUsersAsync() ?? new();
+        _mentorNames = users
+            .Where(u => !string.IsNullOrWhiteSpace(u.Username) && !string.IsNullOrWhiteSpace(u.DisplayName))
+            .GroupBy(u => u.Username, StringComparer.OrdinalIgnoreCase)
+            .ToDictionary(g => g.Key, g => g.First().DisplayName, StringComparer.OrdinalIgnoreCase);
+    }
+
+    private string MentorName(string username) =>
+        _mentorNames.TryGetValue(username, out var name) ? name : username;
     private string _sort = "";               // "" = surname A to Z
     private const string SortSurnameDesc = "surname-desc";
     private const string SortFirstName = "firstname";
@@ -231,6 +249,7 @@
 
             _currentPage = ParsePage(PageState.QueryString.GetValueOrDefault("page"));
             await LoadVillagesAsync();
+            await LoadMentorNamesAsync();
             await LoadCohortsForMentorAsync();
             await LoadSummaryAsync();
             await LoadGrowersAsync();
@@ -400,7 +419,7 @@
                 .Where(m => !string.IsNullOrWhiteSpace(m.MentorUsername))
                 .Select(m => m.MentorUsername)
                 .Distinct(StringComparer.OrdinalIgnoreCase)
-                .OrderBy(m => m)
+                .OrderBy(MentorName, StringComparer.CurrentCultureIgnoreCase)
                 .ToList();
         }
         else
@@ -414,7 +433,7 @@
                 .Where(g => !string.IsNullOrWhiteSpace(g.MentorUsername))
                 .Select(g => g.MentorUsername)
                 .Distinct(StringComparer.OrdinalIgnoreCase)
-                .OrderBy(m => m)
+                .OrderBy(MentorName, StringComparer.CurrentCultureIgnoreCase)
                 .ToList();
         }
 

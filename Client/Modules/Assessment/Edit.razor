@@ -663,6 +663,25 @@
     private bool _hasDraft = false;
     private const string DraftKey = "TenTrees_Assessment_Draft_V2";
 
+    // After a save, a return to the assessment list shows the saved assessment's grower
+    // (their village, all cohorts) and carries a flag the list turns into a toast, because
+    // a module message set here is lost in the full-page navigation (#187). A return to any
+    // other page, such as the grower record, goes back there unchanged.
+    private string GetSavedReturnUrl(int growerId, string saved)
+    {
+        var listUrl = NavigateUrl();
+        var back = _backUrl;
+        var backPath = back.Split('?')[0];
+        if (!string.Equals(backPath, listUrl.Split('?')[0], StringComparison.OrdinalIgnoreCase))
+        {
+            return back;
+        }
+
+        var villageId = _growers?.FirstOrDefault(g => g.GrowerId == growerId)?.VillageId;
+        var query = $"villageId={(villageId.HasValue ? villageId.Value.ToString() : "all")}&cohortId=all&growerId={growerId}&saved={saved}";
+        return NavigateUrl(PageState.Page.Path, query);
+    }
+
     private class AssessmentDraft
     {
         public Models.Assessment Assessment { get; set; }
@@ -983,8 +1002,7 @@
                     if (await PersistPendingNotesAsync(assessment.AssessmentId) && photosLinked)
                     {
                         await JSRuntime.InvokeVoidAsync("localStorage.removeItem", DraftKey);
-                        AddModuleMessage(Localizer["Message.SaveSuccess"], MessageType.Success);
-                        NavigationManager.NavigateTo(_backUrl, forceLoad: true);
+                        NavigationManager.NavigateTo(GetSavedReturnUrl(assessment.GrowerId, "added"), forceLoad: true);
                     }
                     else if (!photosLinked)
                     {
@@ -1023,8 +1041,7 @@
                     if (await PersistPendingNotesAsync(assessment.AssessmentId))
                     {
                         await JSRuntime.InvokeVoidAsync("localStorage.removeItem", DraftKey);
-                        AddModuleMessage(Localizer["Message.UpdateSuccess"], MessageType.Success);
-                        NavigationManager.NavigateTo(_backUrl, forceLoad: true);
+                        NavigationManager.NavigateTo(GetSavedReturnUrl(assessment.GrowerId, "updated"), forceLoad: true);
                     }
                 }
             }
