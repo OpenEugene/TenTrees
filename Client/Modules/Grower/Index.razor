@@ -319,9 +319,30 @@
                 .ToList();
         }
 
+        _growers = SortBySurname(_growers);
+
         await LoadSummaryAsync();
         StateHasChanged();
     }
+
+    // Names are stored as one field, so the surname is taken to be the last word.
+    // Bracketed nicknames such as "(Xoni)" and stray punctuation are ignored.
+    // Ties fall back to the rest of the name, then the ID, so the order is stable.
+    private static List<Models.Grower> SortBySurname(List<Models.Grower> growers) =>
+        growers
+            .Select(g => (Grower: g, Parts: NameParts(g.GrowerName)))
+            .OrderBy(x => x.Parts.LastOrDefault() ?? string.Empty, StringComparer.CurrentCultureIgnoreCase)
+            .ThenBy(x => string.Join(' ', x.Parts.SkipLast(1)), StringComparer.CurrentCultureIgnoreCase)
+            .ThenBy(x => x.Grower.GrowerId)
+            .Select(x => x.Grower)
+            .ToList();
+
+    private static string[] NameParts(string name) =>
+        System.Text.RegularExpressions.Regex.Replace(name ?? string.Empty, @"\([^)]*\)", " ")
+            .Split(' ', StringSplitOptions.RemoveEmptyEntries)
+            .Select(p => p.Trim(',', '.', '/', '-', '(', ')', '"', '\''))
+            .Where(p => p.Length > 0)
+            .ToArray();
 
     private async Task RebuildMentorOptionsAsync()
     {

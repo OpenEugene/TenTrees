@@ -18,6 +18,10 @@ A user with village edit permissions can add a new village (for example, Londelo
 
 Cohorts are village-scoped groupings of growers. When an authorized user selects a village in the grower list, a cohort filter dropdown appears listing that village's cohorts (for example, "Orpen Gate Village 2023" and "Orpen Gate Village 2024" for Orpen Gate Village); selecting one filters the list to that cohort's members only, and growers from other cohorts do not appear. A mentor filter follows the cohort filter: it lists the mentors assigned to the selected cohort — or, when the cohort has none assigned directly, the mentors of the growers shown — and choosing one shows only that mentor's growers. The village, cohort and mentor choices are kept in the page address, so a filtered list survives a refresh and can be bookmarked or shared. Full cohort lifecycle, assignment, and tag behaviour is documented in [Cohort Management](/Specifications/Cohort-Management).
 
+## Grower list order
+
+The grower list is sorted by surname, A to Z, after any filters are applied. A grower's name is kept as a single field, so the last word of the name is treated as the surname, and growers with the same surname are ordered by the rest of the name. A nickname in brackets, such as "(Xoni)", is ignored. Names that hold extra words after the surname, such as a crèche name, sort by that last word, so entering names as first names followed by surname keeps the order right.
+
 ## Related pages
 
 - [Mentor Management](/Specifications/Mentor-Management) — village assignment of mentors.
