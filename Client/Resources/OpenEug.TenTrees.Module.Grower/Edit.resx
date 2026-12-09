@@ -219,6 +219,9 @@
   <data name="Message.SaveError" xml:space="preserve">
     <value>Unable to save grower. Please try again.</value>
   </data>
+  <data name="Message.UpdateSuccess" xml:space="preserve">
+    <value>Grower details saved.</value>
+  </data>
   <data name="Message.LoadError" xml:space="preserve">
     <value>Unable to load grower.</value>
   </data>
