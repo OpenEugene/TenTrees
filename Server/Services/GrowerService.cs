@@ -185,6 +185,13 @@ namespace OpenEug.TenTrees.Module.Grower.Services
 
         public Task<bool> DeleteGardenLocationAsync(int growerId, int moduleId)
         {
+            // Server render mode calls this service directly, bypassing the controller's policy.
+            if (!_userPermissions.IsAuthorized(_accessor.HttpContext.User, _alias.SiteId, EntityNames.Module, moduleId, PermissionNames.Edit))
+            {
+                _logger.Log(LogLevel.Error, this, LogFunction.Security, "Unauthorized Garden Location Delete Attempt {GrowerId} {ModuleId}", growerId, moduleId);
+                throw new UnauthorizedAccessException($"Unauthorized garden location delete for grower {growerId} in module {moduleId}.");
+            }
+
             var grower = _growerRepository.GetGrower(growerId, false);
             if (grower == null)
                 return Task.FromResult(false);
@@ -298,11 +305,13 @@ namespace OpenEug.TenTrees.Module.Grower.Services
             var username = _accessor.HttpContext?.User?.Identity?.Name;
             if (string.IsNullOrWhiteSpace(username))
             {
+                _logger.Log(LogLevel.Error, this, LogFunction.Security, "Garden Location Edit Missing User {GrowerId}", grower.GrowerId);
                 throw new UnauthorizedAccessException($"No signed-in user to edit garden location for grower {grower.GrowerId}.");
             }
 
             if (IsMentor() && !string.Equals(grower.MentorUsername, CurrentUsername(), StringComparison.OrdinalIgnoreCase))
             {
+                _logger.Log(LogLevel.Error, this, LogFunction.Security, "Mentor Garden Location Edit Denied {GrowerId} {Username}", grower.GrowerId, username);
                 throw new UnauthorizedAccessException($"Mentor {username} may not edit garden location for grower {grower.GrowerId}.");
             }
 
