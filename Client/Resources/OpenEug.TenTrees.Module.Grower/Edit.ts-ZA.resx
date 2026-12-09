@@ -322,4 +322,15 @@
   <data name="Status.Exited.Description" xml:space="preserve">
     <value>U humile eka nongonoko hi laha ku heleleke.</value>
   </data>
+  <data name="Action.EnterCoordinates" xml:space="preserve"><value>Nghenisa tikhodineta</value></data>
+  <data name="Action.ApplyCoordinates" xml:space="preserve"><value>Tirhisa tikhodineta</value></data>
+  <data name="Action.DeleteGardenLocation" xml:space="preserve"><value>Susa ndhawu ya xirhapa</value></data>
+  <data name="Label.Latitude" xml:space="preserve"><value>Latitudi</value></data>
+  <data name="Label.Longitude" xml:space="preserve"><value>Longitudi</value></data>
+  <data name="Message.DecimalCoordinateHelp" xml:space="preserve"><value>Nghenisa latitudi ni longitudi hi tidigiri ta desimali. Tirhisa mfungho wa minus eka dzonga kumbe vupeladyambu.</value></data>
+  <data name="Validation.GardenLatitude" xml:space="preserve"><value>Nghenisa latitudi leyi nga eka −90 ku ya eka 90.</value></data>
+  <data name="Validation.GardenLongitude" xml:space="preserve"><value>Nghenisa longitudi leyi nga eka −180 ku ya eka 180.</value></data>
+  <data name="Message.DeleteGardenLocationConfirm" xml:space="preserve"><value>U lava ku susa ndhawu ya xirhapa sweswi? Ku cinca ka ndhawu loku nga hlayisiwangiki ku ta lahliwa. Ku cinca kun’wana ka murimi ku ta sala eka fomo.</value></data>
+  <data name="Message.DeleteGardenLocationError" xml:space="preserve"><value>Ndhawu ya xirhapa a yi kotanga ku susiwa. Ringeta nakambe.</value></data>
+  <data name="Message.GardenLocationDeleted" xml:space="preserve"><value>Ndhawu ya xirhapa yi susiwile.</value></data>
 </root>

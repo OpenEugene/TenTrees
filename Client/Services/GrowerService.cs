@@ -2,6 +2,7 @@ using OpenEug.TenTrees.Models;
 using Oqtane.Services;
 using Oqtane.Shared;
 using System.Collections.Generic;
+using System.Net;
 using System.Net.Http;
 using System.Threading.Tasks;
 
@@ -69,6 +70,13 @@ namespace OpenEug.TenTrees.Module.Grower.Services
             return await PostJsonAsync<GardenLocationCaptureRequest, Models.Grower>(
                 CreateAuthorizationPolicyUrl($"{ApiUrl}/{growerId}/garden-location?moduleId={moduleId}", EntityNames.Module, moduleId),
                 request);
+        }
+
+        public async Task<bool> DeleteGardenLocationAsync(int growerId, int moduleId)
+        {
+            var url = CreateAuthorizationPolicyUrl($"{ApiUrl}/{growerId}/garden-location?moduleId={moduleId}", EntityNames.Module, moduleId);
+            using var response = await GetHttpClient().DeleteAsync(url);
+            return response.StatusCode == HttpStatusCode.NoContent;
         }
 
         public async Task<List<Models.Grower>> GetActiveGrowersAsync(int? villageId = null)

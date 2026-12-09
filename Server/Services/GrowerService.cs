@@ -173,7 +173,7 @@ namespace OpenEug.TenTrees.Module.Grower.Services
                 return Task.FromResult<Models.Grower>(null);
             }
 
-            var capturedBy = GetGardenLocationCapturingUser(grower);
+            var capturedBy = GetGardenLocationEditingUser(grower);
 
             ApplyGardenLocation(grower, request, capturedBy);
 
@@ -181,6 +181,20 @@ namespace OpenEug.TenTrees.Module.Grower.Services
 
             _logger.Log(LogLevel.Information, this, LogFunction.Update, "Garden Location Captured {GrowerId} by {Username}", growerId, capturedBy);
             return Task.FromResult(updated);
+        }
+
+        public Task<bool> DeleteGardenLocationAsync(int growerId, int moduleId)
+        {
+            var grower = _growerRepository.GetGrower(growerId, false);
+            if (grower == null)
+                return Task.FromResult(false);
+
+            var username = GetGardenLocationEditingUser(grower);
+            var updated = _growerRepository.UpdateGardenLocation(new Models.Grower { GrowerId = growerId });
+            if (updated != null)
+                _logger.Log(LogLevel.Information, this, LogFunction.Update, "Garden Location Deleted {GrowerId} by {Username}", growerId, username);
+
+            return Task.FromResult(updated != null);
         }
 
         public Task<List<Models.Grower>> GetActiveGrowersAsync(int? villageId = null)
@@ -246,7 +260,7 @@ namespace OpenEug.TenTrees.Module.Grower.Services
 
                 if (location != null)
                 {
-                    var capturedBy = GetGardenLocationCapturingUser(existing);
+                    var capturedBy = GetGardenLocationEditingUser(existing);
                     ApplyGardenLocation(grower, location, capturedBy);
                 }
 
@@ -278,21 +292,18 @@ namespace OpenEug.TenTrees.Module.Grower.Services
             return Task.CompletedTask;
         }
 
-        // Throws UnauthorizedAccessException when the current user may not capture this grower's
-        // location, so callers can tell "not allowed" (403) apart from "not found" (null / 404).
-        private string GetGardenLocationCapturingUser(Models.Grower grower)
+        // Keep garden location changes scoped to the mentor's own growers.
+        private string GetGardenLocationEditingUser(Models.Grower grower)
         {
             var username = _accessor.HttpContext?.User?.Identity?.Name;
             if (string.IsNullOrWhiteSpace(username))
             {
-                _logger.Log(LogLevel.Error, this, LogFunction.Security, "Garden Location Capture Missing User {GrowerId}", grower.GrowerId);
-                throw new UnauthorizedAccessException($"No signed-in user to capture garden location for grower {grower.GrowerId}.");
+                throw new UnauthorizedAccessException($"No signed-in user to edit garden location for grower {grower.GrowerId}.");
             }
 
             if (IsMentor() && !string.Equals(grower.MentorUsername, CurrentUsername(), StringComparison.OrdinalIgnoreCase))
             {
-                _logger.Log(LogLevel.Error, this, LogFunction.Security, "Mentor Garden Location Capture Denied {GrowerId} {Username}", grower.GrowerId, username);
-                throw new UnauthorizedAccessException($"Mentor {username} may not capture garden location for grower {grower.GrowerId}.");
+                throw new UnauthorizedAccessException($"Mentor {username} may not edit garden location for grower {grower.GrowerId}.");
             }
 
             return username;
