@@ -325,4 +325,15 @@
   <data name="Status.Exited.Description" xml:space="preserve">
     <value>Has left the programme for good.</value>
   </data>
+  <data name="Action.EnterCoordinates" xml:space="preserve"><value>Enter coordinates</value></data>
+  <data name="Action.ApplyCoordinates" xml:space="preserve"><value>Apply coordinates</value></data>
+  <data name="Action.DeleteGardenLocation" xml:space="preserve"><value>Delete garden location</value></data>
+  <data name="Label.Latitude" xml:space="preserve"><value>Latitude</value></data>
+  <data name="Label.Longitude" xml:space="preserve"><value>Longitude</value></data>
+  <data name="Message.DecimalCoordinateHelp" xml:space="preserve"><value>Enter latitude and longitude in decimal degrees. Use a minus sign for south or west.</value></data>
+  <data name="Validation.GardenLatitude" xml:space="preserve"><value>Enter a latitude between −90 and 90.</value></data>
+  <data name="Validation.GardenLongitude" xml:space="preserve"><value>Enter a longitude between −180 and 180.</value></data>
+  <data name="Message.DeleteGardenLocationConfirm" xml:space="preserve"><value>Delete this garden location now? This also discards any pending location change. Other unsaved grower edits stay on the form.</value></data>
+  <data name="Message.DeleteGardenLocationError" xml:space="preserve"><value>The garden location could not be deleted. Please try again.</value></data>
+  <data name="Message.GardenLocationDeleted" xml:space="preserve"><value>Garden location deleted.</value></data>
 </root>

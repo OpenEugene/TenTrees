@@ -29,7 +29,17 @@ On a saved grower record, open **Garden Location**. The map centers on the saved
 
 Once the background map loads, select **Place or adjust pin**, then tap the map or drag the tree marker. You can also pan the map and use **Place pin at map center**. If the background map is unavailable, you can still use **Capture location**. The pin saves immediately if the grower form has no unsaved edits. If you have unsaved edits, select **Save** to save the pin and the edits together, or **Cancel** to discard them.
 
-**How it was set** identifies a GPS capture, a GPS capture adjusted on the map, or a pin placed by hand. A pin moved or placed by hand has no reported GPS accuracy at its new position. Select **Capture location** again to record a fresh GPS reading.
+**How it was set** identifies a GPS capture, a GPS capture adjusted on the map, or a manually set location. Manually set locations include pins placed by hand and locations entered as coordinates. A pin moved or placed by hand has no reported GPS accuracy at its new position. Select **Capture location** again to record a fresh GPS reading.
+
+### Entering coordinates
+
+On a saved grower record, select **Enter coordinates** under **Garden Location**. Enter a latitude between −90 and 90 and a longitude between −180 and 180 in decimal degrees. Use negative values for south or west. You can paste each value into its field and use a decimal point or comma.
+
+Select **Apply coordinates** to add or replace the location. If the grower form has unsaved edits, select **Save** to save the coordinates with those edits. Coordinate entry also works if the background map is unavailable.
+
+### Deleting a location
+
+If you have permission to edit the grower record, select **Delete garden location** and confirm. The location and its capture details are removed immediately. Any pending location change is discarded, and other unsaved grower edits stay on the form.
 
 ## Linking to an existing enrollment
 

@@ -169,6 +169,13 @@ namespace OpenEug.TenTrees.Module.Grower.Repository
             grower.GardenLocationCapturedOn = location.GardenLocationCapturedOn;
             grower.GardenLocationCapturedBy = location.GardenLocationCapturedBy;
             grower.GardenLocationSource = location.GardenLocationSource;
+            var entry = db.Entry(grower);
+            entry.Property(g => g.GardenLatitude).IsModified = true;
+            entry.Property(g => g.GardenLongitude).IsModified = true;
+            entry.Property(g => g.GardenLocationAccuracyMeters).IsModified = true;
+            entry.Property(g => g.GardenLocationCapturedOn).IsModified = true;
+            entry.Property(g => g.GardenLocationCapturedBy).IsModified = true;
+            entry.Property(g => g.GardenLocationSource).IsModified = true;
             db.SaveChanges();
             return grower;
         }

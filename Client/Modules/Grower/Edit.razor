@@ -173,11 +173,64 @@ else
                         {
                             <p class="text-muted">@Localizer["Message.LocationPending"]</p>
                         }
-                        else if (_locationSaved)
+                        else if (_locationStatus != null)
                         {
-                            <p class="text-success">@Localizer["Message.LocationSaved"]</p>
+                            <p class="text-success">@_locationStatus</p>
                         }
                     </div>
+                    @if (CanEditGardenLocation)
+                    {
+                        <div class="d-flex flex-wrap gap-2 mb-3">
+                            <button type="button" class="btn btn-outline-primary garden-map-row-button"
+                                    aria-expanded="@(_showCoordinateEntry ? "true" : "false")"
+                                    @onclick="ToggleCoordinateEntry" disabled="@(_isCapturingLocation || _isSaving)">
+                                @Localizer["Action.EnterCoordinates"]
+                            </button>
+                            @if (_hasSavedGardenLocation)
+                            {
+                                <button type="button" class="btn btn-outline-danger garden-map-row-button"
+                                        @onclick="DeleteGardenLocationAsync" disabled="@(_isCapturingLocation || _isSaving)">
+                                    @Localizer["Action.DeleteGardenLocation"]
+                                </button>
+                            }
+                        </div>
+                        @if (_showCoordinateEntry)
+                        {
+                            <fieldset class="mb-3" disabled="@(_isSaving || _isCapturingLocation)">
+                                <legend class="h6">@Localizer["Action.EnterCoordinates"]</legend>
+                                <p class="small text-muted" id="garden-coordinate-help">@Localizer["Message.DecimalCoordinateHelp"]</p>
+                                <div class="row g-2 align-items-end">
+                                    <div class="col-md">
+                                        <label class="form-label" for="garden-latitude">@Localizer["Label.Latitude"]</label>
+                                        <input id="garden-latitude" type="text" class="form-control @(_latitudeInvalid ? "is-invalid" : "")" style="min-height: 44px;"
+                                               @bind="_latitude" @bind:after="ClearLatitudeError" aria-required="true"
+                                               aria-invalid="@(_latitudeInvalid ? "true" : null)"
+                                               aria-describedby="@(_latitudeInvalid ? "garden-coordinate-help garden-latitude-error" : "garden-coordinate-help")" />
+                                    </div>
+                                    <div class="col-md">
+                                        <label class="form-label" for="garden-longitude">@Localizer["Label.Longitude"]</label>
+                                        <input id="garden-longitude" type="text" class="form-control @(_longitudeInvalid ? "is-invalid" : "")" style="min-height: 44px;"
+                                               @bind="_longitude" @bind:after="ClearLongitudeError" aria-required="true"
+                                               aria-invalid="@(_longitudeInvalid ? "true" : null)"
+                                               aria-describedby="@(_longitudeInvalid ? "garden-coordinate-help garden-longitude-error" : "garden-coordinate-help")" />
+                                    </div>
+                                    <div class="col-md-auto">
+                                        <button type="button" class="btn btn-primary garden-map-row-button" @onclick="ApplyCoordinatesAsync">
+                                            @Localizer["Action.ApplyCoordinates"]
+                                        </button>
+                                    </div>
+                                </div>
+                                @if (_latitudeInvalid)
+                                {
+                                    <div id="garden-latitude-error" class="small text-danger mt-1" role="alert">@Localizer["Validation.GardenLatitude"]</div>
+                                }
+                                @if (_longitudeInvalid)
+                                {
+                                    <div id="garden-longitude-error" class="small text-danger mt-1" role="alert">@Localizer["Validation.GardenLongitude"]</div>
+                                }
+                            </fieldset>
+                        }
+                    }
                     @if (_scriptsReady && _grower.GrowerId > 0 && !_loadingMapTiles)
                     {
                         <div class="mb-3">
@@ -507,7 +560,13 @@ else
     private bool _mapAvailable;
     private bool _tilesAvailable;
     private bool _loadingMapTiles;
-    private bool _locationSaved;
+    private string? _locationStatus;
+    private bool _hasSavedGardenLocation;
+    private bool _showCoordinateEntry;
+    private string? _latitude;
+    private string? _longitude;
+    private bool _latitudeInvalid;
+    private bool _longitudeInvalid;
     private GardenMapCanvas? _gardenMap;
     private GardenMapTiles? _gardenMapTiles;
     private GardenLocationCaptureRequest? _pendingLocation;
@@ -525,6 +584,8 @@ else
     private bool _exitValidated;
     private int _cohortToAdd;
     private int _pendingRemoveCohortId;
+
+    private bool CanEditGardenLocation => _grower.GrowerId > 0 && IsAuthorizedPermission(PermissionNames.Edit);
 
     private GardenLocationSource? LocationSource => _grower.GardenLocationSource ??
         (_grower.GardenLocationCapturedOn.HasValue ? GardenLocationSource.Gps : null);
@@ -563,7 +624,9 @@ else
                     _hasUnsavedEdits = false;
                     _pendingLocation = null;
                     _placingPin = false;
-                    _locationSaved = false;
+                    _locationStatus = null;
+                    _hasSavedGardenLocation = loaded.GardenLatitude.HasValue || loaded.GardenLongitude.HasValue;
+                    _showCoordinateEntry = false;
                     await LoadCohortDataAsync();
                     await LoadAssessmentsAsync();
                 }
@@ -618,7 +681,7 @@ else
     private void TogglePinPlacement()
     {
         _placingPin = !_placingPin;
-        _locationSaved = false;
+        _locationStatus = null;
     }
 
     private async Task PlaceAtMapCenterAsync()
@@ -647,7 +710,7 @@ else
             return;
 
         _locationError = null;
-        _locationSaved = false;
+        _locationStatus = null;
         _isSaving = true;
         try
         {
@@ -721,7 +784,7 @@ else
                 {
                     _pendingLocation = null;
                     _locationError = null;
-                    _locationSaved = true;
+                    _locationStatus = Localizer["Message.LocationSaved"];
                 }
                 _hasUnsavedEdits = false;
             }
@@ -744,7 +807,7 @@ else
 
         ClearModuleMessage();
         _locationError = null;
-        _locationSaved = false;
+        _locationStatus = null;
         _placingPin = false;
         _isCapturingLocation = true;
 
@@ -792,7 +855,101 @@ else
         }
     }
 
-    private async Task SaveOrStageLocationAsync(GardenLocationCaptureRequest request)
+    private void ToggleCoordinateEntry()
+    {
+        _showCoordinateEntry = !_showCoordinateEntry;
+        if (_showCoordinateEntry)
+        {
+            _placingPin = false;
+            _latitude = _grower.GardenLatitude?.ToString(CultureInfo.InvariantCulture);
+            _longitude = _grower.GardenLongitude?.ToString(CultureInfo.InvariantCulture);
+            ClearLatitudeError();
+            ClearLongitudeError();
+        }
+    }
+
+    private void ClearLatitudeError() => _latitudeInvalid = false;
+
+    private void ClearLongitudeError() => _longitudeInvalid = false;
+
+    private static bool TryParseCoordinate(string? input, decimal limit, out decimal coordinate) =>
+        decimal.TryParse(input?.Trim().Replace('−', '-').Replace(',', '.'),
+            NumberStyles.AllowLeadingSign | NumberStyles.AllowDecimalPoint, CultureInfo.InvariantCulture, out coordinate)
+        && coordinate >= -limit && coordinate <= limit;
+
+    private async Task ApplyCoordinatesAsync()
+    {
+        if (!CanEditGardenLocation || _isSaving || _isCapturingLocation)
+            return;
+
+        _locationError = null;
+        _locationStatus = null;
+        _latitudeInvalid = !TryParseCoordinate(_latitude, 90m, out var latitude);
+        _longitudeInvalid = !TryParseCoordinate(_longitude, 180m, out var longitude);
+        if (_latitudeInvalid || _longitudeInvalid)
+            return;
+
+        _placingPin = false;
+        _isSaving = true;
+        try
+        {
+            if (await SaveOrStageLocationAsync(new GardenLocationCaptureRequest
+            {
+                GrowerId = _grower.GrowerId,
+                Latitude = latitude,
+                Longitude = longitude,
+                Source = GardenLocationSource.Manual
+            }))
+                _showCoordinateEntry = false;
+        }
+        catch (Exception ex)
+        {
+            await logger.LogError(ex, "Garden Coordinates Save Failed {GrowerId}", _grower.GrowerId);
+            _locationError = Localizer["Message.LocationSaveError"];
+        }
+        finally
+        {
+            _isSaving = false;
+        }
+    }
+
+    private async Task DeleteGardenLocationAsync()
+    {
+        if (!CanEditGardenLocation || !_hasSavedGardenLocation || _isSaving || _isCapturingLocation)
+            return;
+
+        _isSaving = true;
+        try
+        {
+            if (!await JSRuntime.InvokeAsync<bool>("confirm", Localizer["Message.DeleteGardenLocationConfirm"].Value))
+                return;
+
+            _locationError = null;
+            _locationStatus = null;
+            if (!await GrowerService.DeleteGardenLocationAsync(_grower.GrowerId, ModuleState.ModuleId))
+            {
+                _locationError = Localizer["Message.DeleteGardenLocationError"];
+                return;
+            }
+
+            CopyGardenLocationFrom(new Models.Grower());
+            _pendingLocation = null;
+            _placingPin = false;
+            _showCoordinateEntry = false;
+            _locationStatus = Localizer["Message.GardenLocationDeleted"];
+        }
+        catch (Exception ex)
+        {
+            await logger.LogError(ex, "Garden Location Delete Failed {GrowerId}", _grower.GrowerId);
+            _locationError = Localizer["Message.DeleteGardenLocationError"];
+        }
+        finally
+        {
+            _isSaving = false;
+        }
+    }
+
+    private async Task<bool> SaveOrStageLocationAsync(GardenLocationCaptureRequest request)
     {
         if (_hasUnsavedEdits || _pendingLocation != null)
         {
@@ -801,18 +958,19 @@ else
             _grower.GardenLongitude = decimal.Round(request.Longitude, 6);
             _grower.GardenLocationAccuracyMeters = request.AccuracyMeters;
             _grower.GardenLocationSource = request.Source;
-            return;
+            return true;
         }
 
         var updated = await GrowerService.CaptureGardenLocationAsync(_grower.GrowerId, request, ModuleState.ModuleId);
         if (updated == null)
         {
             _locationError = Localizer["Message.LocationSaveError"];
-            return;
+            return false;
         }
 
         CopyGardenLocationFrom(updated);
-        _locationSaved = true;
+        _locationStatus = Localizer["Message.LocationSaved"];
+        return true;
     }
 
     private void CopyGardenLocationFrom(Models.Grower updated)
@@ -823,6 +981,7 @@ else
         _grower.GardenLocationCapturedOn = updated.GardenLocationCapturedOn;
         _grower.GardenLocationCapturedBy = updated.GardenLocationCapturedBy;
         _grower.GardenLocationSource = updated.GardenLocationSource;
+        _hasSavedGardenLocation = updated.GardenLatitude.HasValue || updated.GardenLongitude.HasValue;
     }
 
     private string GetLocationErrorMessage(string? errorCode) => errorCode switch

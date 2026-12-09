@@ -228,6 +228,32 @@ namespace OpenEug.TenTrees.Module.Grower.Controllers
             }
         }
 
+        [HttpDelete("{id}/garden-location")]
+        [Authorize(Policy = PolicyNames.EditModule)]
+        public async Task<IActionResult> DeleteGardenLocation(int id, int moduleId)
+        {
+            try
+            {
+                if (!IsAuthorizedEntityId(EntityNames.Module, moduleId))
+                    return StatusCode(StatusCodes.Status403Forbidden);
+
+                if (!await _growerService.DeleteGardenLocationAsync(id, moduleId))
+                    return NotFound();
+
+                return NoContent();
+            }
+            catch (UnauthorizedAccessException ex)
+            {
+                _logger.Log(LogLevel.Warning, this, LogFunction.Security, "Garden Location Delete Forbidden {GrowerId} {ModuleId} {Error}", id, moduleId, ex.Message);
+                return StatusCode(StatusCodes.Status403Forbidden);
+            }
+            catch (Exception ex)
+            {
+                _logger.Log(LogLevel.Error, this, LogFunction.Update, "Garden Location Delete Failed {GrowerId} {ModuleId} {Error}", id, moduleId, ex.ToString());
+                return StatusCode(StatusCodes.Status500InternalServerError);
+            }
+        }
+
         [HttpGet("by-status")]
         [Authorize]
         public async Task<ActionResult<List<Models.Grower>>> GetByStatus(GrowerStatus status, int? villageId = null)
