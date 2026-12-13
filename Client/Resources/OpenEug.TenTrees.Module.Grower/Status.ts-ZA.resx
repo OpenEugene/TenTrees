@@ -13,7 +13,7 @@
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
   <data name="Page.Title" xml:space="preserve">
-    <value>Lawula Xiyimo xa Mulimi</value>
+    <value>Lawula Xiyimo xa Murimi</value>
   </data>
   <data name="Action.MarkInactive" xml:space="preserve">
     <value>Kombisa tanihi A yi Tirhiki</value>
@@ -88,16 +88,16 @@
     <value>[XS] This will permanently mark the grower as exited from the program. This action records formal program departure.</value>
   </data>
   <data name="Message.Loading" xml:space="preserve">
-    <value>Mahungu ya mulimi ya laviseka...</value>
+    <value>Mahungu ya murimi ya laviseka...</value>
   </data>
   <data name="Message.LoadError" xml:space="preserve">
-    <value>Xihoxo xo layisa mulimi</value>
+    <value>Xihoxo xo layisa murimi</value>
   </data>
   <data name="Message.StatusUpdated" xml:space="preserve">
-    <value>Xiyimo xa mulimi xi hundzuriwile hi ndlela leyi humeleleke</value>
+    <value>Xiyimo xa murimi xi hundzuriwile hi ndlela leyi humeleleke</value>
   </data>
   <data name="Message.StatusUpdateError" xml:space="preserve">
-    <value>Xihoxo xo hundzula xiyimo xa mulimi</value>
+    <value>Xihoxo xo hundzula xiyimo xa murimi</value>
   </data>
   <data name="Message.ExitRecorded" xml:space="preserve">
     <value>Ku huma eka nongonoko ku tsariwile hi ndlela leyi humeleleke</value>
@@ -106,7 +106,7 @@
     <value>Xihoxo xo tsala ku huma eka nongonoko</value>
   </data>
   <data name="Message.GrowerExited" xml:space="preserve">
-    <value>Mulimi loyi u humile eka nongonoko. A ku ha koteki ku hundzula xiyimo xa yena.</value>
+    <value>Murimi loyi u humile eka nongonoko. A ku ha koteki ku hundzula xiyimo xa yena.</value>
   </data>
   <data name="Validation.ExitDateRequired" xml:space="preserve">
     <value>Kombela u nghenisa siku ro huma</value>
@@ -154,7 +154,7 @@
     <value>Tinotsi na Ndzendzeleko wa Kaya</value>
   </data>
   <data name="Notes.Empty" xml:space="preserve">
-    <value>A ku na tinotsi leti tsariweke eka mulimi loyi.</value>
+    <value>A ku na tinotsi leti tsariweke eka murimi loyi.</value>
   </data>
   <data name="Note.TypeGeneral" xml:space="preserve">
     <value>Ntolovelo</value>

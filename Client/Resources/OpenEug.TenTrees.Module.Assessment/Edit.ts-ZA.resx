@@ -16,7 +16,7 @@
     <value>Xikambelo xa Nsimu</value>
   </data>
   <data name="Section.GrowerInfo" xml:space="preserve">
-    <value>Mahungu ya Mulimi</value>
+    <value>Mahungu ya Murimi</value>
   </data>
   <data name="Village.Text" xml:space="preserve">
     <value>Motse</value>
@@ -31,19 +31,19 @@
     <value>-- Hlawula Rixaka --</value>
   </data>
   <data name="Grower.Text" xml:space="preserve">
-    <value>Mulimi</value>
+    <value>Murimi</value>
   </data>
   <data name="Name.Text" xml:space="preserve">
     <value>Vito ra Xikambelo:</value>
   </data>
   <data name="SelectGrower" xml:space="preserve">
-    <value>-- Hlawula Mulimi --</value>
+    <value>-- Hlawula Murimi --</value>
   </data>
   <data name="Back" xml:space="preserve">
     <value>Vuya</value>
   </data>
   <data name="Action.ViewGrower" xml:space="preserve">
-    <value>Vona Mulimi</value>
+    <value>Vona Murimi</value>
   </data>
   <data name="Date.Text" xml:space="preserve">
     <value>Siku ra Xikambelo</value>
@@ -76,7 +76,7 @@
     <value>Hi swihi swiphiqo leswi u swi vona ka?</value>
   </data>
   <data name="Problems.NoTrees" xml:space="preserve">
-    <value>A ku si na mirhi leyi tsariweke eka mulimi loyi ha yona.</value>
+    <value>A ku si na mirhi leyi tsariweke eka murimi loyi ha yona.</value>
   </data>
   <data name="Problem.YellowLeaves" xml:space="preserve">
     <value>Mirhi yina matluka ya xitshopana.</value>
@@ -226,7 +226,7 @@
     <value>E-e</value>
   </data>
   <data name="Message.SelectGrower" xml:space="preserve">
-    <value>Kombela u hlawula mulimi.</value>
+    <value>Kombela u hlawula murimi.</value>
   </data>
   <data name="Message.GrowerNotEligibleError" xml:space="preserve">
     <value>Murimi loyi a nga si tirhi entirhweni sweswi, kutani xikambelo lexintshwa a xi nge rhumeriwi.</value>

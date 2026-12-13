@@ -25,7 +25,7 @@
     <value>Siku</value>
   </data>
   <data name="Column.Grower" xml:space="preserve">
-    <value>Mulimi</value>
+    <value>Murimi</value>
   </data>
   <data name="Column.SurvivalRate" xml:space="preserve">
     <value>Nhlayo ya Vupona</value>
@@ -67,7 +67,7 @@
     <value>Muleriseri</value>
   </data>
   <data name="Filter.Grower" xml:space="preserve">
-    <value>Mulimi</value>
+    <value>Murimi</value>
   </data>
   <data name="Filter.All" xml:space="preserve">
     <value>Hinkwaswo</value>

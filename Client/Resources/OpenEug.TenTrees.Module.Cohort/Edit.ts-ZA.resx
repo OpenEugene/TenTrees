@@ -70,16 +70,16 @@
     <value>Engetela</value>
   </data>
   <data name="Section.GrowerMembers" xml:space="preserve">
-    <value>Valimi Swirho ({0})</value>
+    <value>Varimi Swirho ({0})</value>
   </data>
   <data name="Action.AddGrowerLabel" xml:space="preserve">
-    <value>Engetela mulimi:</value>
+    <value>Engetela murimi:</value>
   </data>
   <data name="Message.NoGrowersAssigned" xml:space="preserve">
-    <value>A ku si na mulimi la averiweke eka cohort leyi.</value>
+    <value>A ku si na murimi la averiweke eka cohort leyi.</value>
   </data>
   <data name="Column.GrowerName" xml:space="preserve">
-    <value>Vito ra Mulimi</value>
+    <value>Vito ra Murimi</value>
   </data>
   <data name="Column.Joined" xml:space="preserve">
     <value>U Joyinile</value>
@@ -88,7 +88,7 @@
     <value>Swiendlo</value>
   </data>
   <data name="AriaLabel.RemoveGrower" xml:space="preserve">
-    <value>Susa mulimi {0} eka cohort</value>
+    <value>Susa murimi {0} eka cohort</value>
   </data>
   <data name="Section.AssignedMentors" xml:space="preserve">
     <value>Vareleseri lava Averiweke ({0})</value>
@@ -142,13 +142,13 @@
     <value>A ndzi swi koti ku hlayisa cohort.</value>
   </data>
   <data name="Message.RemoveGrowerError" xml:space="preserve">
-    <value>A ndzi swi koti ku susa mulimi.</value>
+    <value>A ndzi swi koti ku susa murimi.</value>
   </data>
   <data name="Message.AddGrowerError" xml:space="preserve">
-    <value>A ndzi swi koti ku engetela mulimi.</value>
+    <value>A ndzi swi koti ku engetela murimi.</value>
   </data>
   <data name="Label.GrowerFallbackName" xml:space="preserve">
-    <value>Mulimi {0}</value>
+    <value>Murimi {0}</value>
   </data>
   <data name="Message.RemoveMentorError" xml:space="preserve">
     <value>A ndzi swi koti ku susa muleriseri.</value>

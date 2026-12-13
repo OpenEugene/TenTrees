@@ -16,10 +16,10 @@
     <value>Yi laviseka...</value>
   </data>
   <data name="Title.Add" xml:space="preserve">
-    <value>Engetela Mulimi</value>
+    <value>Engetela Murimi</value>
   </data>
   <data name="Title.Edit" xml:space="preserve">
-    <value>Lulamisa Mulimi</value>
+    <value>Lulamisa Murimi</value>
   </data>
   <data name="Action.MarkInactive" xml:space="preserve">
     <value>Kombisa tanihi A yi Tirhiki</value>
@@ -145,7 +145,7 @@
     <value>Tinotsi ti laveka loko xivangelo ku ri Swin'wana.</value>
   </data>
   <data name="Message.ExitWarning" xml:space="preserve">
-    <value>Xiendlo lexi xi ta tsala mulimi tanihi loyi a humeke eka nongonoko.</value>
+    <value>Xiendlo lexi xi ta tsala murimi tanihi loyi a humeke eka nongonoko.</value>
   </data>
   <data name="Action.ConfirmExit" xml:space="preserve">
     <value>Tiyisisa ku Huma</value>
@@ -211,19 +211,19 @@
     <value>Rixaka ri laveka.</value>
   </data>
   <data name="Message.AddError" xml:space="preserve">
-    <value>A ndzi swi koti ku engetela mulimi. Kombela u ringeta nakambe.</value>
+    <value>A ndzi swi koti ku engetela murimi. Kombela u ringeta nakambe.</value>
   </data>
   <data name="Message.UpdateError" xml:space="preserve">
     <value>A ndzi swi koti ku hlayisa switshuxo. Kombela u ringeta nakambe.</value>
   </data>
   <data name="Message.SaveError" xml:space="preserve">
-    <value>A ndzi swi koti ku hlayisa mulimi. Kombela u ringeta nakambe.</value>
+    <value>A ndzi swi koti ku hlayisa murimi. Kombela u ringeta nakambe.</value>
   </data>
   <data name="Message.UpdateSuccess" xml:space="preserve">
     <value>Vuxokoxoko bya murimi byi hlayisiwile.</value>
   </data>
   <data name="Message.LoadError" xml:space="preserve">
-    <value>A ndzi swi koti ku layisa mulimi.</value>
+    <value>A ndzi swi koti ku layisa murimi.</value>
   </data>
   <data name="Message.StatusUpdated" xml:space="preserve">
     <value>Xiyimo xi hundzuriwile.</value>

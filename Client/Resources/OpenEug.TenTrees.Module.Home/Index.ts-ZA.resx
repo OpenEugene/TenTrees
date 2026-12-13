@@ -25,7 +25,7 @@
     <value>Ku Leha</value>
   </data>
   <data name="TileName.Grower" xml:space="preserve">
-    <value>Mulimi</value>
+    <value>Murimi</value>
   </data>
   <data name="TileName.Assessment" xml:space="preserve">
     <value>Xikambelo</value>
@@ -58,7 +58,7 @@
     <value>Nghena (Login) ku sungula (ehenhla ka xinene)</value>
   </data>
   <data name="Description.Grower" xml:space="preserve">
-    <value>Vulawuri bya valimi eka nongonoko wa Mirhi ya 10 - languta xiyimo lexi tirhaka na loku huma enongonokweni</value>
+    <value>Vulawuri bya varimi eka nongonoko wa Mirhi ya 10 - languta xiyimo lexi tirhaka na loku huma enongonokweni</value>
   </data>
   <data name="Description.Assessment" xml:space="preserve">
     <value>Ku Kambela Masimu na ku Languta Mirhi</value>
@@ -79,9 +79,9 @@
     <value>Vulawuri bya Muxaka wa Murhi</value>
   </data>
   <data name="Description.Mentor" xml:space="preserve">
-    <value>Vulawuri bya vareleseri - tumbuluxa, lulamisa, pfula/pfala vareleseri na ku avela valimi</value>
+    <value>Vulawuri bya vareleseri - tumbuluxa, lulamisa, pfula/pfala vareleseri na ku avela varimi</value>
   </data>
   <data name="Description.Enrollment" xml:space="preserve">
-    <value>Ku Rhumela Nkandziyiso wa Mulimi</value>
+    <value>Ku Rhumela Nkandziyiso wa Murimi</value>
   </data>
 </root>

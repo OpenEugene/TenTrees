@@ -25,7 +25,7 @@
     <value>Vukona byi hlayisiwile hi ndlela leyi humeleleke</value>
   </data>
   <data name="Message.NoGrowers" xml:space="preserve">
-    <value>A ku na valimi lava kumekeke eka rixaka leri</value>
+    <value>A ku na varimi lava kumekeke eka rixaka leri</value>
   </data>
   <data name="Section.MarkAttendance" xml:space="preserve">
     <value>Tsala Vukona</value>
@@ -49,7 +49,7 @@
     <value>U Kona</value>
   </data>
   <data name="Column.GrowerName" xml:space="preserve">
-    <value>Vito ra Mulimi</value>
+    <value>Vito ra Murimi</value>
   </data>
   <data name="Column.Completed" xml:space="preserve">
     <value>Yi Herile</value>
