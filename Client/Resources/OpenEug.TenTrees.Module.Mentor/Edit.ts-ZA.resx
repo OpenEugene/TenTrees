@@ -67,16 +67,16 @@
     <value>Khansela</value>
   </data>
   <data name="Section.AssignedGrowers" xml:space="preserve">
-    <value>Valimi lava Averiweke ({0})</value>
+    <value>Varimi lava Averiweke ({0})</value>
   </data>
   <data name="Action.AssignGrower" xml:space="preserve">
-    <value>Avela Mulimi</value>
+    <value>Avela Murimi</value>
   </data>
   <data name="Field.GrowerToAssign" xml:space="preserve">
-    <value>Mulimi loyi a nga averiwaka</value>
+    <value>Murimi loyi a nga averiwaka</value>
   </data>
   <data name="Field.SelectGrower" xml:space="preserve">
-    <value>— Hlawula mulimi —</value>
+    <value>— Hlawula murimi —</value>
   </data>
   <data name="Label.CurrentlyAssigned" xml:space="preserve">
     <value> (sweswi: {0})</value>
@@ -85,10 +85,10 @@
     <value>Avela</value>
   </data>
   <data name="Message.NoAssignedGrowers" xml:space="preserve">
-    <value>A ku na mulimi la averiweke eka muleriseri loyi sweswi.</value>
+    <value>A ku na murimi la averiweke eka muleriseri loyi sweswi.</value>
   </data>
   <data name="Column.Grower" xml:space="preserve">
-    <value>Mulimi</value>
+    <value>Murimi</value>
   </data>
   <data name="Column.Village" xml:space="preserve">
     <value>Rixaka</value>

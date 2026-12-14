@@ -13,7 +13,7 @@
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
   <data name="FormTitle" xml:space="preserve">
-    <value>Nkandziyiso wa Mulimi</value>
+    <value>Nkandziyiso wa Murimi</value>
   </data>
   <data name="Step" xml:space="preserve">
     <value>Goza</value>
@@ -34,7 +34,7 @@
     <value>Vito ra Muleriseri wa Mirhi:</value>
   </data>
   <data name="GrowerName.Text" xml:space="preserve">
-    <value>Vito ra Mulimi:</value>
+    <value>Vito ra Murimi:</value>
   </data>
   <data name="Village.Text" xml:space="preserve">
     <value>Rixaka:</value>

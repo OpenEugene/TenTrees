@@ -52,7 +52,7 @@
     <value>Rixaka</value>
   </data>
   <data name="Column.Growers" xml:space="preserve">
-    <value>Valimi</value>
+    <value>Varimi</value>
   </data>
   <data name="Column.Status" xml:space="preserve">
     <value>Xiyimo</value>
@@ -61,10 +61,10 @@
     <value>Swiendlo</value>
   </data>
   <data name="Label.Grower" xml:space="preserve">
-    <value>mulimi</value>
+    <value>murimi</value>
   </data>
   <data name="Label.Growers" xml:space="preserve">
-    <value>valimi</value>
+    <value>varimi</value>
   </data>
   <data name="Active" xml:space="preserve">
     <value>Yi tirhaka</value>
@@ -103,6 +103,6 @@
     <value>Rixaka</value>
   </data>
   <data name="Sort.Growers" xml:space="preserve">
-    <value>Valimi vo tala ku sungula</value>
+    <value>Varimi vo tala ku sungula</value>
   </data>
 </root>

@@ -22,7 +22,7 @@
     <value>Sula</value>
   </data>
   <data name="Grower" xml:space="preserve">
-    <value>Mulimi</value>
+    <value>Murimi</value>
   </data>
   <data name="TreeMentor" xml:space="preserve">
     <value>Muleriseri wa Mirhi</value>
@@ -103,7 +103,7 @@
     <value>Nhlayo Hinkwayo</value>
   </data>
   <data name="Column.GrowerStatus" xml:space="preserve">
-    <value>Xiyimo xa Mulimi</value>
+    <value>Xiyimo xa Murimi</value>
   </data>
   <data name="GrowerStatus.Active" xml:space="preserve">
     <value>Yi tirhaka</value>

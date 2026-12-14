@@ -58,13 +58,13 @@
     <value>Yi laviseka...</value>
   </data>
   <data name="Message.NoGrowers" xml:space="preserve">
-    <value>A ku na valimi lava kumekeke</value>
+    <value>A ku na varimi lava kumekeke</value>
   </data>
   <data name="Message.LoadError" xml:space="preserve">
-    <value>Xihoxo xo layisa valimi</value>
+    <value>Xihoxo xo layisa varimi</value>
   </data>
   <data name="Column.GrowerName" xml:space="preserve">
-    <value>Vito ra Mulimi</value>
+    <value>Vito ra Murimi</value>
   </data>
   <data name="Column.Village" xml:space="preserve">
     <value>Rixaka</value>
@@ -88,7 +88,7 @@
     <value>Lulamisa</value>
   </data>
   <data name="Dialog.DeleteGrower.Header" xml:space="preserve">
-    <value>Susa Mulimi</value>
+    <value>Susa Murimi</value>
   </data>
   <data name="Dialog.DeleteGrower.Message" xml:space="preserve">
     <value>U cinisekile leswaku u lava ku susa {0}? Xiendlo lexi a xi nge hundzuleki.</value>
@@ -97,7 +97,7 @@
     <value>Susa</value>
   </data>
   <data name="Message.DeleteError" xml:space="preserve">
-    <value>A ndzi swi koti ku susa mulimi.</value>
+    <value>A ndzi swi koti ku susa murimi.</value>
   </data>
   <data name="Action.GardenMap" xml:space="preserve">
     <value>Mepe wa swirhapa</value>
