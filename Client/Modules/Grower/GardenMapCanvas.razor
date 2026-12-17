@@ -71,7 +71,11 @@
                 Tiles?.TileUrl, Tiles?.Attribution, Localizer["OpenRecord"].Value,
                 Localizer["TilesUnavailable"].Value, Localizer["Accuracy"].Value, Localizer["ZoomIn"].Value,
                 Localizer["ZoomOut"].Value, new { FullScreen = Localizer["FullScreen"].Value, ExitFullScreen = Localizer["ExitFullScreen"].Value },
-                _callback, PlacementEnabled);
+                _callback, PlacementEnabled, new[]
+                {
+                    Tiles?.CenterLatitude ?? GardenMapTiles.DefaultCenterLatitude,
+                    Tiles?.CenterLongitude ?? GardenMapTiles.DefaultCenterLongitude
+                });
             await AvailabilityChanged.InvokeAsync(true);
         }
         catch (JSDisconnectedException)

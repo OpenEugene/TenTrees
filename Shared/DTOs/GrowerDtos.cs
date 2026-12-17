@@ -55,7 +55,14 @@ namespace OpenEug.TenTrees.Models
     public record GardenMapPin(int GrowerId, string GrowerName, decimal Latitude, decimal Longitude,
         decimal? AccuracyMeters, DateTimeOffset? CapturedOn, string? CapturedBy);
 
-    public record GardenMapTiles(string TileUrl, string Attribution);
+    public record GardenMapTiles(string TileUrl, string Attribution)
+    {
+        public const decimal DefaultCenterLatitude = -24.5271m;
+        public const decimal DefaultCenterLongitude = 31.1367m;
+
+        public decimal CenterLatitude { get; init; } = DefaultCenterLatitude;
+        public decimal CenterLongitude { get; init; } = DefaultCenterLongitude;
+    }
 
     public record GardenMapData(System.Collections.Generic.List<GardenMapPin> Pins, string TileUrl, string TileAttribution,
         int Page, int PageCount, int TotalCount)
