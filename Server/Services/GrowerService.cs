@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Linq;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Http;
@@ -78,8 +79,20 @@ namespace OpenEug.TenTrees.Module.Grower.Services
                 result.PageCount, result.TotalCount));
         }
 
-        public Task<GardenMapTiles> GetGardenMapTilesAsync(int moduleId) =>
-            Task.FromResult(ReadGardenMapTiles());
+        public Task<GardenMapTiles> GetGardenMapTilesAsync(int moduleId)
+        {
+            var tiles = ReadGardenMapTiles();
+            var center = _configuration.GetSection("GardenMap:DefaultCenter");
+            if (decimal.TryParse(center["Latitude"], NumberStyles.Float, CultureInfo.InvariantCulture, out var latitude) &&
+                latitude is >= -90m and <= 90m &&
+                decimal.TryParse(center["Longitude"], NumberStyles.Float, CultureInfo.InvariantCulture, out var longitude) &&
+                longitude is >= -180m and <= 180m)
+            {
+                tiles = tiles with { CenterLatitude = latitude, CenterLongitude = longitude };
+            }
+
+            return Task.FromResult(tiles);
+        }
 
         private GardenMapTiles ReadGardenMapTiles() => new(
             _configuration["GardenMap:TileUrl"] ?? "https://tile.openstreetmap.org/{z}/{x}/{y}.png",

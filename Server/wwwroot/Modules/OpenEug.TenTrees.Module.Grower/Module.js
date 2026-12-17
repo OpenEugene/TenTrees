@@ -132,7 +132,7 @@ OpenEug.TenTrees.Grower = {
     }
 
     grower.showGardenMap = function (element, tileStatus, pins, tileUrl, attribution,
-        openRecord, tilesUnavailable, accuracyLabel, zoomIn, zoomOut, controls, editor, placementEnabled) {
+        openRecord, tilesUnavailable, accuracyLabel, zoomIn, zoomOut, controls, editor, placementEnabled, defaultCenter) {
         grower.removeGardenMap(element);
         tileStatus.textContent = "";
 
@@ -292,7 +292,7 @@ OpenEug.TenTrees.Grower = {
                 }
             }
             if (editor) {
-                map.setView(pins.length ? [pins[0].latitude, pins[0].longitude] : [-24.5271, 31.1367], pins.length ? 17 : 11);
+                map.setView(pins.length ? [pins[0].latitude, pins[0].longitude] : defaultCenter, pins.length ? 17 : 11);
                 state.setPlacement(placementEnabled);
             } else {
                 map.fitBounds(bounds, { padding: [28, 28], maxZoom: 15 });

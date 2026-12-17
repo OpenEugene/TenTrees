@@ -25,7 +25,9 @@ Capturing the location again replaces the current pin when the first reading was
 
 ## Placing or adjusting a pin on the map
 
-On a saved grower record, open **Garden Location**. The map centers on the saved pin and displays a circle when a GPS reading reported accuracy. If there is no saved pin, the map opens in the project area.
+On a saved grower record, open **Garden Location**. The map centers on the saved pin and displays a circle when a GPS reading reported accuracy. If there is no saved pin, the map opens in the configured project area.
+
+To change where an empty map opens, set both `GardenMap:DefaultCenter:Latitude` and `GardenMap:DefaultCenter:Longitude` in the deployment settings. Use decimal degrees with a decimal point. If either value is missing or invalid, the map uses the existing project center at −24.5271, 31.1367.
 
 Once the background map loads, select **Place or adjust pin**, then tap the map or drag the tree marker. You can also pan the map and use **Place pin at map center**. If the background map is unavailable, you can still use **Capture location**. The pin saves immediately if the grower form has no unsaved edits. If you have unsaved edits, select **Save** to save the pin and the edits together, or **Cancel** to discard them.
 
