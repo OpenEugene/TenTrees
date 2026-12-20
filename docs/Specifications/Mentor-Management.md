@@ -15,7 +15,7 @@ The Mentor management page lists all users in the Mentor role with columns: Name
 ## Creating and editing mentors
 
 - **Add Mentor** collects name, email, username, and village (e.g. "Thandi Nkosi", thandi@tentrees.org, username "thandi", "Orpen Gate Village"); saving creates an Oqtane user account, assigns the Mentor role, records the village on the mentor profile, and adds the mentor to the list.
-- Email is required ("Email is required") and no account is created until it is supplied; a duplicate username (e.g. a second "bondi") is rejected with an error saying the username is already taken.
+- Add Mentor requires an email address. If the username is already taken or the password does not meet the site requirements, the form explains what to correct and keeps the details you entered. You can leave the password blank to have one generated.
 - An admin can change a mentor's assigned village; the mentor then sees only growers in the new village.
 - **Deactivating** a mentor prevents login but keeps grower assignments intact; the list marks them "Inactive". **Reactivating** restores login plus previous village and grower assignments.
 

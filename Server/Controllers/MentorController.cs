@@ -77,19 +77,19 @@ namespace OpenEug.TenTrees.Module.Mentor.Controllers
         {
             try
             {
-                if (!ModelState.IsValid)
+                if (model == null || !ModelState.IsValid)
                 {
-                    return BadRequest(ModelState);
+                    return BadRequest(new MentorCreateResult(null, MentorCreateError.InvalidDetails));
                 }
 
-                model.Password = model.Password ?? string.Empty;
                 var result = await _mentorService.CreateMentorAsync(model, moduleId);
-                if (result == null)
+                return result.Error switch
                 {
-                    return StatusCode(StatusCodes.Status422UnprocessableEntity);
-                }
-
-                return Ok(result);
+                    MentorCreateError.None => Ok(result.Mentor),
+                    MentorCreateError.UsernameTaken => Conflict(result),
+                    MentorCreateError.MentorRoleUnavailable => StatusCode(StatusCodes.Status503ServiceUnavailable, result),
+                    _ => StatusCode(StatusCodes.Status422UnprocessableEntity, result)
+                };
             }
             catch (Exception ex)
             {

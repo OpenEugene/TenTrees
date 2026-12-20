@@ -3,7 +3,9 @@ using OpenEug.TenTrees.Module.Mentor.Services;
 using Oqtane.Services;
 using Oqtane.Shared;
 using System.Collections.Generic;
+using System.Net;
 using System.Net.Http;
+using System.Net.Http.Json;
 using System.Threading.Tasks;
 
 namespace OpenEug.TenTrees.Module.Mentor.Services
@@ -27,11 +29,28 @@ namespace OpenEug.TenTrees.Module.Mentor.Services
                 CreateAuthorizationPolicyUrl($"{ApiUrl}/{username}?moduleId={moduleId}", EntityNames.Module, moduleId));
         }
 
-        public async Task<MentorViewModel> CreateMentorAsync(MentorViewModel model, int moduleId)
+        public async Task<MentorCreateResult> CreateMentorAsync(MentorViewModel model, int moduleId)
         {
-            return await PostJsonAsync<MentorViewModel, MentorViewModel>(
-                CreateAuthorizationPolicyUrl($"{ApiUrl}?moduleId={moduleId}", EntityNames.Module, moduleId),
-                model);
+            var url = CreateAuthorizationPolicyUrl($"{ApiUrl}?moduleId={moduleId}", EntityNames.Module, moduleId);
+            using var response = await GetHttpClient().PostAsJsonAsync(url, model);
+            if (response.StatusCode is HttpStatusCode.Unauthorized or HttpStatusCode.Forbidden)
+                return new(null, MentorCreateError.PermissionDenied);
+
+            if (response.Content.Headers.ContentType?.MediaType == "application/json")
+            {
+                if (response.StatusCode == HttpStatusCode.OK)
+                    return new(await response.Content.ReadFromJsonAsync<MentorViewModel>());
+
+                if (response.StatusCode is HttpStatusCode.BadRequest or HttpStatusCode.Conflict or
+                    HttpStatusCode.UnprocessableEntity or HttpStatusCode.ServiceUnavailable)
+                {
+                    var result = await response.Content.ReadFromJsonAsync<MentorCreateResult>();
+                    if (result != null)
+                        return result;
+                }
+            }
+
+            return new(null, MentorCreateError.AccountCreationFailed);
         }
 
         public async Task<MentorViewModel> UpdateMentorProfileAsync(MentorViewModel model, int moduleId)

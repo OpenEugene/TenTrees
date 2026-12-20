@@ -40,4 +40,19 @@ namespace OpenEug.TenTrees.Models
         public string Password { get; set; }
         public bool EmailConfirmed { get; set; }
     }
+
+    public record MentorCreateResult(MentorViewModel Mentor, MentorCreateError Error = MentorCreateError.None);
+
+    public enum MentorCreateError
+    {
+        None,
+        InvalidDetails,
+        InvalidUsername,
+        UsernameTaken,
+        InvalidPassword,
+        InvalidVillage,
+        MentorRoleUnavailable,
+        PermissionDenied,
+        AccountCreationFailed
+    }
 }

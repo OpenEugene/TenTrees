@@ -106,8 +106,16 @@
     <value>Swi laveka: {0}</value>
   </data>
   <data name="Message.CreateError" xml:space="preserve">
-    <value>A ndzi swi koti ku tumbuluxa muleriseri. Vito ro nghena ri nga ha va ri tirhisiwile.</value>
+    <value>A ndzi swi koti ku tumbuluxa akhawunti ya muleriseri. Ringeta nakambe.</value>
   </data>
+  <data name="Message.InvalidEmail" xml:space="preserve"><value>Nghenisa adirese ya imeyili leyi nga yona.</value></data>
+  <data name="Message.InvalidDetails" xml:space="preserve"><value>Kambisisa vuxokoxoko bya muleriseri kutani u ringeta nakambe.</value></data>
+  <data name="Message.InvalidUsername" xml:space="preserve"><value>Nghenisa vito ra mutirhisi leri nga rona. U nga tirhisa maletere, tinomboro, tihayifeni ni tilayini ta le hansi.</value></data>
+  <data name="Message.UsernameTaken" xml:space="preserve"><value>Vito leri ra mutirhisi se ri tirhisiwa. Hlawula rin’wana.</value></data>
+  <data name="Message.InvalidPassword" xml:space="preserve"><value>Phasiwedi a yi fikeleli swilaveko swa sayiti leyi. Ringeta phasiwedi yo tiya kumbe siya xivandla xi nga ri na selo leswaku phasiwedi yi endliwa.</value></data>
+  <data name="Message.InvalidVillage" xml:space="preserve"><value>Hlawula motse lowu kumekaka kutani u ringeta nakambe.</value></data>
+  <data name="Message.MentorRoleUnavailable" xml:space="preserve"><value>Ntirho wa Muleriseri a wu kumeki eka sayiti leyi. Tihlanganise ni mulawuri wa sayiti.</value></data>
+  <data name="Message.CreatePermissionDenied" xml:space="preserve"><value>U fanele u va ni mfanelo ya 10 Trees Admin leswaku u engetela muleriseri.</value></data>
   <data name="Message.UpdateError" xml:space="preserve">
     <value>A ndzi swi koti ku hundzula phrofayili ya muleriseri.</value>
   </data>
