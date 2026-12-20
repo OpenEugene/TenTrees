@@ -8,7 +8,7 @@ namespace OpenEug.TenTrees.Module.Mentor.Services
     {
         Task<List<MentorViewModel>> GetMentorsAsync(int moduleId);
         Task<MentorViewModel> GetMentorAsync(string username, int moduleId);
-        Task<MentorViewModel> CreateMentorAsync(MentorViewModel model, int moduleId);
+        Task<MentorCreateResult> CreateMentorAsync(MentorViewModel model, int moduleId);
         Task<MentorViewModel> UpdateMentorProfileAsync(MentorViewModel model, int moduleId);
         Task SetMentorActiveAsync(string username, bool isActive, int moduleId);
         Task ReassignGrowerAsync(int growerId, string newMentorUsername, int moduleId);

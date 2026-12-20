@@ -1,3 +1,4 @@
+@using System.ComponentModel.DataAnnotations
 @using OpenEug.TenTrees.Module.Mentor.Services
 @using OpenEug.TenTrees.Module.Village.Services
 @using OpenEug.TenTrees.Module.Grower.Services
@@ -98,8 +99,9 @@ else
                         <div class="col-md-6">
                             <label class="form-label" for="password">@Localizer["Field.Password"]</label>
                             <input id="password" type="password"
-                                   class="form-control"
+                                   class="form-control @(_invalidFields.Contains("Password") ? "is-invalid" : "")"
                                    @bind="_model.Password"
+                                   aria-invalid="@(_invalidFields.Contains("Password") ? "true" : null)"
                                    autocomplete="new-password" />
                             <div class="form-text">@Localizer["Field.PasswordHint"]</div>
                         </div>
@@ -219,6 +221,7 @@ else
     private Dictionary<int, string> _villageNames = new();
 
     private bool _isLoaded;
+    private string _loadedUsername;
     private bool _isCreate;
     private bool _isSaving;
     private bool _isBusy;
@@ -228,12 +231,17 @@ else
 
     protected override async Task OnParametersSetAsync()
     {
+        var username = PageState.QueryString.TryGetValue("username", out var value)
+            ? Uri.UnescapeDataString(value)
+            : null;
+        if (_isLoaded && _loadedUsername == username)
+            return;
+
         _villages = await VillageService.GetVillagesAsync() ?? new List<Village>();
         _villageNames = _villages.ToDictionary(v => v.VillageId, v => v.VillageName);
 
-        if (PageState.QueryString.ContainsKey("username"))
+        if (username != null)
         {
-            var username = Uri.UnescapeDataString(PageState.QueryString["username"]);
             _model = await MentorService.GetMentorAsync(username, ModuleState.ModuleId)
                      ?? new MentorViewModel();
             _isCreate = false;
@@ -245,6 +253,8 @@ else
             _isCreate = true;
         }
 
+        _loadedUsername = username;
+        _invalidFields.Clear();
         _isLoaded = true;
     }
 
@@ -257,6 +267,9 @@ else
 
     private async Task Save()
     {
+        if (_isSaving)
+            return;
+
         ClearModuleMessage();
         _invalidFields.Clear();
 
@@ -273,15 +286,23 @@ else
             return;
         }
 
+        if (_isCreate && !new EmailAddressAttribute().IsValid(_model.Email.Trim()))
+        {
+            _invalidFields.Add("Email");
+            AddModuleMessage(Localizer["Message.InvalidEmail"], MessageType.Warning);
+            await ScrollToPageTop();
+            return;
+        }
+
         _isSaving = true;
         try
         {
             if (_isCreate)
             {
                 var result = await MentorService.CreateMentorAsync(_model, ModuleState.ModuleId);
-                if (result == null)
+                if (result.Mentor == null)
                 {
-                    AddModuleMessage(Localizer["Message.CreateError"], MessageType.Error);
+                    ShowCreateError(result.Error);
                     await ScrollToPageTop();
                     return;
                 }
@@ -309,6 +330,32 @@ else
         {
             _isSaving = false;
         }
+    }
+
+    private void ShowCreateError(MentorCreateError error)
+    {
+        var field = error switch
+        {
+            MentorCreateError.InvalidUsername or MentorCreateError.UsernameTaken => "Username",
+            MentorCreateError.InvalidPassword => "Password",
+            MentorCreateError.InvalidVillage => "VillageId",
+            _ => null
+        };
+        if (field != null)
+            _invalidFields.Add(field);
+
+        var key = error switch
+        {
+            MentorCreateError.InvalidDetails => "Message.InvalidDetails",
+            MentorCreateError.InvalidUsername => "Message.InvalidUsername",
+            MentorCreateError.UsernameTaken => "Message.UsernameTaken",
+            MentorCreateError.InvalidPassword => "Message.InvalidPassword",
+            MentorCreateError.InvalidVillage => "Message.InvalidVillage",
+            MentorCreateError.MentorRoleUnavailable => "Message.MentorRoleUnavailable",
+            MentorCreateError.PermissionDenied => "Message.CreatePermissionDenied",
+            _ => "Message.CreateError"
+        };
+        AddModuleMessage(Localizer[key], MessageType.Error);
     }
 
     private void ToggleAssignPanel() => _showAssignPanel = !_showAssignPanel;

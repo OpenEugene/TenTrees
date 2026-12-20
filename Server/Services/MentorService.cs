@@ -90,62 +90,61 @@ namespace OpenEug.TenTrees.Module.Mentor.Services
             return Task.FromResult(BuildViewModel(user, villageIds, growerCounts, villages));
         }
 
-        public async Task<MentorViewModel> CreateMentorAsync(MentorViewModel model, int moduleId)
+        public async Task<MentorCreateResult> CreateMentorAsync(MentorViewModel model, int moduleId)
         {
-            // Normalize and validate required fields before creating the Oqtane user
-            var username = model.Username?.Trim();
-            if (string.IsNullOrWhiteSpace(username))
+            var username = model.Username.Trim();
+            var email = model.Email.Trim();
+            var password = model.Password ?? string.Empty;
+
+            var validation = await _userManager.ValidateUser(username, email, password);
+            if (validation.Errors.ContainsKey("Message.Username.Invalid"))
+                return new(null, MentorCreateError.InvalidUsername);
+            if (_userManager.GetUser(username, _alias.SiteId) != null)
+                return new(null, MentorCreateError.UsernameTaken);
+            if (password.Length > 0 && validation.Errors.ContainsKey("Message.Password.Invalid"))
+                return new(null, MentorCreateError.InvalidPassword);
+
+            var village = _villageRepository.GetVillage(model.VillageId, false);
+            if (village == null)
+                return new(null, MentorCreateError.InvalidVillage);
+
+            var role = _roles.GetRoles(_alias.SiteId).FirstOrDefault(r => r.Name == AppRoleNames.Mentor);
+            if (role == null)
             {
-                _logger.Log(LogLevel.Error, this, LogFunction.Create, "Failed to create Oqtane user for mentor: Username is required");
-                return null;
+                _logger.Log(LogLevel.Error, this, LogFunction.Create, "Mentor role not found in site {SiteId}", _alias.SiteId);
+                return new(null, MentorCreateError.MentorRoleUnavailable);
             }
 
-            var displayName = !string.IsNullOrWhiteSpace(model.DisplayName)
-                ? model.DisplayName.Trim()
-                : username;
-
-            var email = string.IsNullOrWhiteSpace(model.Email)
-                ? null
-                : model.Email.Trim();
-
-            // Create the Oqtane user
-            var user = new User
+            var user = await _userManager.AddUser(new User
             {
                 SiteId = _alias.SiteId,
                 Username = username,
-                DisplayName = displayName,
+                DisplayName = model.DisplayName.Trim(),
                 Email = email,
-                Password = model.Password,
+                Password = password,
                 EmailConfirmed = model.EmailConfirmed,
-                IsAuthenticated = true  // admin path — skips password requirement
-            };
+                IsAuthenticated = true
+            });
 
-            user = await _userManager.AddUser(user);
             if (user == null)
             {
                 _logger.Log(LogLevel.Error, this, LogFunction.Create, "Failed to create Oqtane user for mentor {Username}", model.Username);
-                return null;
+                return new(null, MentorCreateError.AccountCreationFailed);
             }
 
-            // Assign the Mentor role
-            var role = _roles.GetRoles(_alias.SiteId).FirstOrDefault(r => r.Name == AppRoleNames.Mentor);
-            if (role != null)
-            {
-                _userRoles.AddUserRole(new UserRole { UserId = user.UserId, RoleId = role.RoleId });
-            }
-            else
-            {
-                _logger.Log(LogLevel.Warning, this, LogFunction.Create, "Mentor role not found in site {SiteId} — user created without role assignment", _alias.SiteId);
-            }
-
-            // Save village assignment
-            if (model.VillageId > 0)
-            {
-                _mentorRepository.SetVillageId(user.UserId, model.VillageId);
-            }
+            _mentorRepository.SetVillageId(user.UserId, village.VillageId);
+            _userRoles.AddUserRole(new UserRole { UserId = user.UserId, RoleId = role.RoleId });
 
             _logger.Log(LogLevel.Information, this, LogFunction.Create, "Mentor Created {Username}", user.Username);
-            return await GetMentorAsync(user.Username, moduleId);
+            return new(new MentorViewModel
+            {
+                UserId = user.UserId,
+                Username = user.Username,
+                DisplayName = user.DisplayName,
+                Email = user.Email,
+                VillageId = village.VillageId,
+                VillageName = village.VillageName
+            });
         }
 
         public Task<MentorViewModel> UpdateMentorProfileAsync(MentorViewModel model, int moduleId)

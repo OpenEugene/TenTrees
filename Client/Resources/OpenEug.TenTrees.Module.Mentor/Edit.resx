@@ -106,8 +106,16 @@
     <value>Required: {0}</value>
   </data>
   <data name="Message.CreateError" xml:space="preserve">
-    <value>Could not create mentor. The username may already be taken.</value>
+    <value>Could not create the mentor account. Please try again.</value>
   </data>
+  <data name="Message.InvalidEmail" xml:space="preserve"><value>Enter a valid email address.</value></data>
+  <data name="Message.InvalidDetails" xml:space="preserve"><value>Check the mentor details and try again.</value></data>
+  <data name="Message.InvalidUsername" xml:space="preserve"><value>Enter a valid username. You can use letters, numbers, hyphens, and underscores.</value></data>
+  <data name="Message.UsernameTaken" xml:space="preserve"><value>That username is already taken. Choose another username.</value></data>
+  <data name="Message.InvalidPassword" xml:space="preserve"><value>The password does not meet this site's requirements. Try a stronger password or leave the field blank to generate one.</value></data>
+  <data name="Message.InvalidVillage" xml:space="preserve"><value>Select an available village and try again.</value></data>
+  <data name="Message.MentorRoleUnavailable" xml:space="preserve"><value>The Mentor role is unavailable on this site. Contact your site administrator.</value></data>
+  <data name="Message.CreatePermissionDenied" xml:space="preserve"><value>You need the 10 Trees Admin role to add a mentor.</value></data>
   <data name="Message.UpdateError" xml:space="preserve">
     <value>Could not update mentor profile.</value>
   </data>
